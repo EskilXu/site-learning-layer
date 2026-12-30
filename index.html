@@ -1,0 +1,1294 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The Site Learning Layer · State Labs Technical White Paper v0.4</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Inter+Tight:wght@600;700;800&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  /* Layout: BP V7.1 tone — dark navy deck palette, three-line section headers (tag / title / takeaway), status chips. Cover, a contents grid, then a 880px column: prose at 720px, cards, tables and diagrams at full width. Green is the only strong accent; sky = in progress; amber = open. */
+  --bg:#1B2331; --card:#243042; --edge:#3B4A63; --call:#2B3850; --hl:#2C3D3A;
+  --ink:#F2F4F7; --muted:#A9B4C4; --green:#DEFF9A; --sky:#8CC8FF; --amber:#FFC56E;
+  --body:"Inter",system-ui,-apple-system,"Segoe UI",sans-serif;
+  --display:"Inter Tight","Inter",system-ui,sans-serif;
+  --mono:"JetBrains Mono",ui-monospace,monospace;
+  color-scheme:dark;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+body{margin:0;background:var(--bg);color:var(--ink);font:16.5px/1.7 var(--body);-webkit-font-smoothing:antialiased}
+a{color:var(--green);text-decoration:none;border-bottom:1px solid rgba(222,255,154,.35)}
+a:hover{border-bottom-color:var(--green)}
+a:focus-visible{outline:2px solid var(--green);outline-offset:2px;border-radius:2px}
+.wrap{max-width:880px;margin:0 auto;padding:0 28px}
+main p,main>.wrap>ul,main>.wrap>ol{max-width:720px}
+
+/* cover */
+.cover{padding:96px 0 56px;border-bottom:1px solid var(--edge)}
+.eyebrow{font:500 12.5px/1 var(--mono);letter-spacing:.1em;color:var(--muted);text-transform:uppercase;margin:0 0 30px}
+h1{font:800 68px/1.04 var(--display);letter-spacing:-.02em;margin:0}
+h1 em{font-style:normal;color:var(--green)}
+.sub{font:500 22px/1.45 var(--body);color:var(--muted);margin:16px 0 36px;max-width:680px}
+.pillars{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin:0 0 40px}
+.pillars div{background:var(--card);border:1px solid var(--edge);border-radius:10px;padding:16px 18px;font-size:15px;line-height:1.45;color:var(--muted)}
+.pillars b{display:block;color:var(--ink);font-weight:600;font-size:16px}
+.thesis{font:700 26px/1.4 var(--display);margin:0 0 30px;padding-left:20px;border-left:4px solid var(--green);max-width:760px}
+ol.plan{list-style:none;margin:0 0 36px;padding:0;counter-reset:p}
+.plan li{display:grid;grid-template-columns:44px 1fr auto;gap:14px;align-items:baseline;padding:13px 0;border-top:1px solid var(--edge)}
+.plan li:last-child{border-bottom:1px solid var(--edge)}
+.plan li::before{counter-increment:p;content:"0" counter(p);font:600 13px var(--mono);color:var(--green)}
+.plan .lv{font:600 12px var(--mono);color:var(--muted)}
+.today{background:var(--call);border-radius:10px;padding:18px 20px}
+.today .k{margin-bottom:10px}
+.stages{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-top:10px}
+.stages div{font-size:13.5px;line-height:1.45;color:var(--muted)}
+.stages b{display:block;color:var(--ink);font-weight:600;margin:6px 0 2px}
+.note{margin:18px 0 0;font-size:13px;color:var(--muted)}
+
+/* contents */
+nav.toc{padding:26px 0 30px;border-bottom:1px solid var(--edge)}
+nav.toc .k{margin-bottom:12px}
+nav.toc ol{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(3,1fr);gap:6px 24px}
+nav.toc a{color:var(--ink);border:0;font-size:14.5px;display:flex;gap:10px}
+nav.toc a span{font:600 12.5px/1.9 var(--mono);color:var(--green);min-width:22px}
+nav.toc a:hover{color:var(--green)}
+
+/* sections */
+main{padding:8px 0 40px}
+header.sec{margin:84px 0 26px;scroll-margin-top:16px}
+header.sec .tag{font:700 12.5px/1 var(--mono);letter-spacing:.1em;color:var(--green);margin:0 0 12px}
+header.sec h2{font:700 36px/1.18 var(--display);letter-spacing:-.01em;margin:0 0 12px;max-width:800px;text-wrap:balance}
+header.sec .take{font-size:18.5px;line-height:1.55;color:var(--muted);margin:0;max-width:760px}
+header.sec.app h2{font-size:28px}
+h3{font:700 21px/1.35 var(--display);margin:34px 0 12px}
+p{margin:0 0 16px}
+ul,ol{margin:0 0 18px;padding-left:1.3em}
+li{margin-bottom:7px}
+strong{font-weight:600;color:#fff}
+em{color:var(--muted);font-style:normal;font-weight:500}
+.k{display:inline-block;font:700 11.5px/1.4 var(--mono);letter-spacing:.08em;color:var(--green);text-transform:uppercase}
+.chip{display:inline-block;font:700 10.5px/1 var(--mono);letter-spacing:.06em;padding:4px 7px;border-radius:4px;border:1px solid;vertical-align:2px;margin-left:4px;white-space:nowrap}
+.chip.ok{color:var(--green);border-color:rgba(222,255,154,.5);background:rgba(222,255,154,.08)}
+.chip.wip{color:var(--sky);border-color:rgba(140,200,255,.5);background:rgba(140,200,255,.08)}
+.chip.plan{color:var(--muted);border-color:var(--edge);background:transparent}
+.chip.open{color:var(--amber);border-color:rgba(255,197,110,.5);background:rgba(255,197,110,.08)}
+td .chip,p .chip{margin-left:0;margin-right:4px}
+.grid{display:grid;gap:14px;margin:22px 0 26px}
+.g2{grid-template-columns:repeat(2,1fr)}.g3{grid-template-columns:repeat(3,1fr)}.g4{grid-template-columns:repeat(4,1fr)}.g5{grid-template-columns:repeat(5,1fr)}
+.card{background:var(--card);border:1px solid var(--edge);border-radius:10px;padding:18px 18px 6px;font-size:14.5px;line-height:1.6}
+.card.on{background:var(--hl);border-color:rgba(222,255,154,.45)}
+.card p{max-width:none}
+.card ul{padding-left:1.1em}
+.card strong{font-size:16px}
+.card .tw{margin:8px 0 12px}
+.card table{min-width:0;font-size:13px}
+.callout{background:var(--call);border-left:3px solid var(--green);border-radius:0 8px 8px 0;padding:16px 20px;margin:22px 0}
+.callout p{margin:0;max-width:none}
+.principles ol{list-style:none;padding:0;margin:0 0 22px;counter-reset:q;max-width:none}
+.principles li{position:relative;padding:15px 0 15px 56px;border-top:1px solid var(--edge);margin:0}
+.principles li:last-child{border-bottom:1px solid var(--edge)}
+.principles li::before{counter-increment:q;content:counter(q);position:absolute;left:4px;top:9px;font:800 30px/1.3 var(--display);color:var(--green)}
+.steps ol{list-style:none;padding:0;margin:18px 0 24px;counter-reset:s;display:grid;grid-template-columns:repeat(3,1fr);gap:12px;max-width:none}
+.steps li{background:var(--card);border:1px solid var(--edge);border-radius:10px;padding:14px 16px;margin:0;font-size:14.5px;line-height:1.55;position:relative}
+.steps li::before{counter-increment:s;content:"0" counter(s);display:block;font:700 12px var(--mono);color:var(--green);margin-bottom:6px}
+.problem{background:var(--card);border:1px solid var(--edge);border-radius:12px;padding:24px 26px 8px;margin:22px 0}
+.problem h3{margin:2px 0 14px}
+.problem p{max-width:none;font-size:15.5px}
+.pnum{display:flex;justify-content:space-between;align-items:center;margin:0;font:700 12px var(--mono);letter-spacing:.08em;color:var(--green)}
+.problem p strong:first-child{display:block;font:700 11.5px/1.4 var(--mono);letter-spacing:.08em;text-transform:uppercase;color:var(--sky);margin-bottom:3px}
+.story ol{list-style:none;padding:0;margin:20px 0 22px;counter-reset:st;border-left:2px solid var(--edge);max-width:760px}
+.story li{position:relative;padding:0 0 18px 30px;margin:0}
+.story li::before{counter-increment:st;content:counter(st);position:absolute;left:-14px;top:1px;width:26px;height:26px;border-radius:50%;background:var(--bg);border:2px solid var(--green);color:var(--green);font:700 12px/22px var(--mono);text-align:center}
+.story .ref{display:inline-block;margin-left:6px;font:600 11px/1.7 var(--mono);color:var(--sky);border:1px solid rgba(140,200,255,.45);border-radius:4px;padding:0 6px}
+.partners ul{max-width:760px}
+.tw{overflow-x:auto;margin:14px 0 24px}
+table{width:100%;min-width:600px;border-collapse:collapse;font-size:14px;line-height:1.55}
+th{text-align:left;font:700 11px/1.4 var(--mono);letter-spacing:.08em;text-transform:uppercase;color:var(--muted);padding:10px 12px 10px 0;border-bottom:1px solid var(--edge)}
+td{padding:11px 12px 11px 0;border-bottom:1px solid var(--edge);vertical-align:top}
+td:first-child{font-weight:600;color:#fff}
+#sa ~ .tw td:first-child:empty{border-bottom-color:transparent}
+#sc ~ ul{font-size:14px;line-height:1.75;max-width:none}
+figure.dia{margin:24px 0 26px;background:var(--call);border-radius:12px;padding:12px 10px 10px;overflow-x:auto}
+figure.dia svg{display:block;width:100%;min-width:640px;height:auto;font-family:var(--body)}
+figure.dia figcaption{font-size:12.5px;color:var(--muted);margin:6px 8px 2px}
+.dia .ink{fill:var(--ink)}.dia .q{fill:var(--muted)}.dia .acc{fill:var(--green)}
+.dia .bx{fill:var(--card);stroke:var(--edge);stroke-width:1.25}
+.dia .accentbox{fill:var(--hl);stroke:var(--green);stroke-width:1.75}
+.dia .dashbox{fill:none;stroke:var(--edge);stroke-width:1.5;stroke-dasharray:6 4}
+.dia .nodebox{fill:#26364A;stroke:var(--edge);stroke-width:1.25}
+.dia .bound{fill:none;stroke:var(--green);stroke-width:1.75;stroke-dasharray:6 4;opacity:.8}
+.dia .ln{fill:none;stroke:var(--muted);stroke-width:1.25}
+.dia .dash{stroke-dasharray:4 4}
+.dia .ahd{fill:var(--muted)}
+.dia .c-ok{fill:rgba(222,255,154,.1);stroke:rgba(222,255,154,.6)}.dia .t-ok{fill:var(--green)}
+footer{padding:30px 0 70px;border-top:1px solid var(--edge);font-size:13px;color:var(--muted)}
+@media (max-width:820px){.g4,.g5{grid-template-columns:repeat(2,1fr)}.g3,.steps ol{grid-template-columns:1fr}.stages{grid-template-columns:repeat(2,1fr)}nav.toc ol{grid-template-columns:repeat(2,1fr)}}
+@media (max-width:560px){body{font-size:15.5px}.wrap{padding:0 20px}.cover{padding:60px 0 40px}h1{font-size:46px}.sub{font-size:18px}.thesis{font-size:20px}.pillars,.g2,.g4,.g5,.stages,nav.toc ol{grid-template-columns:1fr}header.sec h2{font-size:28px}header.sec .take{font-size:16.5px}.plan li{grid-template-columns:36px 1fr}.plan .lv{grid-column:2}.problem{padding:20px 18px 6px}}
+</style>
+</head>
+<body>
+<a href="zh/" lang="zh-CN" hreflang="zh-CN" style="position:absolute;top:18px;right:20px;font-size:14px;z-index:5">中文</a>
+<header class="cover"><div class="wrap">
+<p class="eyebrow">State Labs · Technical White Paper v0.4 · December 2026</p>
+<h1>The Site Learning <em>Layer</em></h1>
+<p class="sub">Turning on-site outcomes into trusted model updates for physical-world AI.</p>
+<div class="pillars">
+<div><b>Runs on silicon</b>the customer already owns</div>
+<div><b>Learns from</b>its own sites' mistakes</div>
+<div><b>Keeps raw images</b>on the device; only features leave</div>
+</div>
+<p class="thesis">The next bottleneck in physical-world AI is not a bigger model. It is turning what happens on site into improvements the site can trust.</p>
+<ol class="plan" aria-label="Four stages">
+<li><span>First, decide locally on the customer's own hardware: raw images stop at the sense node, and one tap on a mistake fixes it on site.</span><span class="lv">NOW</span></li>
+<li><span>Then draw the base clearly: cost, data boundary and latency stay fixed; scenes, chips and model sizes can change.</span><span class="lv">NEXT ROUND</span></li>
+<li><span>Once each product has a paying anchor, the co-node schedules training with the edge taking part, and like sites learn from each other.</span><span class="lv">AFTER ANCHORS</span></li>
+<li><span>Once delivery proves it, write the mechanism into specs and interfaces with chip partners and integrators.</span><span class="lv">LATER</span></li>
+</ol>
+<div class="today">
+<span class="k">State Labs today</span>
+<p style="margin:0;max-width:none">We ship an on-device semantic runtime and on-site correction for closed sites. Models run on the customer's hardware; raw images never leave the device.</p>
+<div class="stages">
+<div><span class="chip ok" style="margin:0">UNDERWAY</span><b>1 · Delivering</b>8 customers in production; PCB changeovers, security, industrial glasses and mobile patrol moving fastest</div>
+<div><span class="chip wip" style="margin:0">NEXT ROUND</span><b>2 · Draw the base</b>N0–N2 and data dimensions mapped to every scene</div>
+<div><span class="chip plan" style="margin:0">AFTER ANCHORS</span><b>3 · Copy</b>One paying anchor per product, then coordinated training and same-family transfer</div>
+<div><span class="chip plan" style="margin:0">LATER</span><b>4 · Standard</b>A train-and-infer spec and third-party interfaces</div>
+</div>
+</div>
+<p class="note">This paper states our technical position and research agenda. Section 9 is inference; capabilities in stages 3 and 4 of section 14 are in development and validation.</p>
+</div></header>
+<nav class="toc" aria-label="Contents"><div class="wrap"><span class="k">Contents</span><ol><li><a href="#s1"><span>01</span>The Cost of a Mistake That Keeps Coming Back</a></li><li><a href="#s2"><span>02</span>The Third Kind of Data</a></li><li><a href="#s3"><span>03</span>Three Fixed Constraints, Five Fixed Rules</a></li><li><a href="#s4"><span>04</span>Two Kinds of Learning, Three Loops</a></li><li><a href="#s5"><span>05</span>Three Logical Nodes: Sense, Learn, Coordinate</a></li><li><a href="#s6"><span>06</span>Two Ways to Deliver, One Learning Mechanism</a></li><li><a href="#s7"><span>07</span>Between Clouds and Silicon, We Hold the Site</a></li><li><a href="#s8"><span>08</span>Data Boundary and Threat Model</a></li><li><a href="#s9"><span>09</span>Where the Architecture Goes: The Frame Stays, the Contents Change</a></li><li><a href="#s10"><span>10</span>Proof Plan: One Paying Anchor per Product</a></li><li><a href="#s11"><span>11</span>Platforms or an Independent Layer?</a></li><li><a href="#s12"><span>12</span>Seven Open Problems</a></li><li><a href="#s13"><span>13</span>One PCB Line, One Changeover</a></li><li><a href="#s14"><span>14</span>Roadmap: One Site, Then Copies, Then a Standard</a></li><li><a href="#sa"><span>A</span>Full Problem List</a></li><li><a href="#sb"><span>B</span>Glossary</a></li><li><a href="#sc"><span>C</span>References</a></li><li><a href="#sd"><span>D</span>Discussion Proposal: Levels of Site Learning, L0–L4</a></li></ol></div></nav>
+<main><div class="wrap">
+<header class="sec" id="s1"><p class="tag">01 · PROBLEM</p><h2>The Cost of a Mistake That Keeps Coming Back</h2><p class="take">A plant does not buy AI. It buys the end of a mistake that keeps coming back.</p></header>
+<p>At an inspection station on a PCB line, in front of a security camera on a campus, on a field crew wearing industrial smart glasses, along a robot dog’s patrol route, the expensive failure is rarely the first one. It is the same misjudgment, at the same place, next week and the week after: the inspection machine flags good solder joints, the re-judger wastes the shift, and a real bridge slips through; the same camera alarms every night on the same tree shadow; the guidance in the glasses misidentifies a part at a new station; the robot dog keeps treating the same puddle as an obstacle. Each repeat costs rework, scrap, downtime or a recall, and each one is visible to the people on site long before anyone fixes the model.</p>
+<p>Three options are on the market today. None of them ends the repeat.</p>
+<div class="grid g3">
+<div class="card">
+<p><span class="k">Option 1</span></p>
+<p><strong>Cloud vision API</strong></p>
+<p>Too slow and too costly per stream, and the images are not allowed to leave the plant.</p>
+</div>
+<div class="card">
+<p><span class="k">Option 2</span></p>
+<p><strong>Frozen on-device model</strong></p>
+<p>Runs locally, but makes the same mistake next week. Nobody updates it.</p>
+</div>
+<div class="card">
+<p><span class="k">Option 3</span></p>
+<p><strong>Sample-based setup</strong></p>
+<p>Someone has to notice the error and add photos by hand, station by station.</p>
+</div>
+</div>
+<div class="callout">
+<p><strong>What the plant wants.</strong> The same station stops repeating the same mistake, and the raw images never leave the site.</p>
+</div>
+<header class="sec" id="s2"><p class="tag">02 · THESIS</p><h2>The Third Kind of Data</h2><p class="take">The next bottleneck in physical-world AI is not a bigger model. It is turning on-site outcomes into model improvements that a site can trust.</p></header>
+<p>AI has advanced on two kinds of data. The first is internet data: text, images and video, which became the priors inside today’s foundation models. The second is demonstration data: a person shows a robot how to do a task. Demonstrations are getting cheap. Google DeepMind reports that its on-device robotics model adapts to new tasks with 50 to 100 demonstrations (<a href="https://deepmind.google/discover/blog/gemini-robotics-on-device-brings-ai-to-local-robotic-devices/">DeepMind, 2025</a>).</p>
+<p>Inside a closed site — a factory, a campus, a production line — what decides whether a model stays is a third kind of data: <strong>what happened on site after the model acted.</strong> Whether a defect the inspection machine flagged turned out to be real at re-judgment. Whether the guard on duty confirmed or dismissed a security alarm. Whether the samples the model got right yesterday are still right after today’s update. We call this on-site outcome data.</p>
+<p>It is scarce for three reasons. It is produced only on site. It belongs to the customer by contract and cannot leave the plant. And it decides whether a model change is accepted at all.</p>
+<p>Regulation is turning this into a hard requirement. The EU Machinery Regulation (EU) 2023/1230 applies from 20 January 2027. Safety components that use machine learning and show self-evolving behaviour can no longer be self-declared; a notified body must take part in the assessment, and the versions of uploaded safety software must be traceable for five years (<a href="https://particula.tech/blog/machinery-regulation-ml-safety-component-notified-body">summary</a>). Learning on site is therefore not only a technical question. Every change has to survive an audit.</p>
+<h3 id="where-value-is-moving">Where value is moving</h3>
+<p>On-device runtimes and small models are becoming accessories of the chip: chip vendors ship runtimes for free and already load adapters at inference time (<a href="https://github.com/airockchip/rknn-llm">RKLLM</a>, <a href="https://nvidia.github.io/TensorRT-Edge-LLM/0.10.0/user_guide/features/lora.html">TensorRT Edge-LLM</a>). So we read the value in three layers.</p>
+<figure class="dia"><svg viewBox="0 0 760 446" role="img" aria-label="Runtime is what we sell. The layer that turns site failures into updates is the category."><defs><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="ahd"/></marker></defs><text x="24" y="30" class="ink" font-size="15" font-weight="600">Runtime is what we sell. The layer that turns site failures into updates is the category.</text><rect x="24" y="56" width="252" height="100" rx="8" class="bx"/><text x="40" y="82" class="ink" font-size="14" font-weight="600">Site posterior</text><text x="40" y="106" class="q" font-size="12">Stays with this customer.</text><text x="40" y="124" class="q" font-size="12">Yield and process know-how</text><text x="40" y="142" class="q" font-size="12">never leave their devices.</text><rect x="292" y="56" width="252" height="100" rx="8" class="bx"/><text x="308" y="82" class="ink" font-size="14" font-weight="600">Improver</text><text x="308" y="106" class="q" font-size="12">Travels to the next site.</text><text x="308" y="124" class="q" font-size="12">The same failure does not</text><text x="308" y="142" class="q" font-size="12">have to be solved twice.</text><rect x="24" y="184" width="520" height="108" rx="8" class="accentbox"/><text x="40" y="212" class="ink" font-size="15" font-weight="600">Site Learning Layer · N0 → N1 → N2 · same-family transfer</text><rect x="432.8" y="198" width="95.19999999999999" height="18" rx="4" class="c-ok"/><text x="480.4" y="211" class="t-ok" font-size="10.5" font-weight="600" text-anchor="middle" font-family="JetBrains Mono, monospace">OUR CATEGORY</text><text x="40" y="240" class="ink" font-size="12">This model's own failures on site become the next evaluated, signed version.</text><text x="40" y="258" class="ink" font-size="12">Raw images never leave the device; only features do.</text><rect x="24" y="320" width="520" height="92" rx="8" class="bx"/><text x="40" y="346" class="ink" font-size="14" font-weight="600">Runtime · sVL / sVLA on the customer's NPU</text><rect x="459.2" y="333" width="68.8" height="18" rx="4" class="c-ok"/><text x="493.6" y="346" class="t-ok" font-size="10.5" font-weight="600" text-anchor="middle" font-family="JetBrains Mono, monospace">SHIPPING</text><text x="40" y="372" class="q" font-size="12">Real-time decisions on customer hardware, today.</text><text x="40" y="390" class="q" font-size="12">The product name in contracts, not the category.</text><rect x="568" y="56" width="168" height="356" rx="8" class="dashbox"/><text x="584" y="82" class="ink" font-size="14" font-weight="600">Public priors</text><text x="584" y="108" class="q" font-size="12">Foundation models</text><text x="584" y="126" class="q" font-size="12">trained outside</text><text x="584" y="144" class="q" font-size="12">the site.</text><text x="584" y="162" class="q" font-size="12"></text><text x="584" y="180" class="q" font-size="12">We build on them;</text><text x="584" y="198" class="q" font-size="12">we don't own them.</text><path d="M568 238H548" class="ln" marker-end="url(#ah)"/><path d="M150 184V160" class="ln" marker-end="url(#ah)"/><path d="M418 184V160" class="ln" marker-end="url(#ah)"/><path d="M284 320V296" class="ln" marker-end="url(#ah)"/><text x="24" y="436" class="acc" font-size="12.5">General = a public prior + an improver proven across many sites whose data cannot leave.</text></svg><figcaption>Value architecture: runtime, the Site Learning Layer, and what accumulates</figcaption></figure>
+<ul>
+<li><strong>Runtime</strong> is the product we sell today and the product name in contracts. It is the way in, not the moat.</li>
+<li><strong>The Site Learning Layer</strong> is the category: this model’s own failures on site become the next evaluated, signed version of its rules or weights, and raw images never leave the device.</li>
+<li><strong>What accumulates</strong> is two things. The <em>site posterior</em> — this line’s yield and process know-how — stays with the customer. The <em>improver</em> — fixes proven at one site — travels to the next site of the same kind, so the same failure does not have to be solved twice. Site posterior belongs to the customer by contract; we keep the right to reuse methods, never the data.</li>
+</ul>
+<p>General does not mean one model that has seen every factory. General means a public prior plus an improver proven across many sites whose data cannot leave.</p>
+<h3 id="our-bet-and-where-it-could-be-wrong">Our bet, and where it could be wrong</h3>
+<p>If a foundation model plus a few demonstrations can cover a site’s long tail, the value of site learning shrinks sharply. That possibility is real: foundation-model vendors now offer data upload, fine-tuning and hosted inference (<a href="https://www.pi.website/blog/api-beta">Physical Intelligence, Oct 2026</a>), and world models and simulation are narrowing the gap on generic tasks. Two things do not go away even then: the data cannot leave the site, and every change entering the site needs evidence. So we build <strong>verification and change control</strong> as the backbone, treat learning as one source of updates among others, and test the bet with a head-to-head experiment whose design is fixed before it starts (section 10). Simulation is not only a threat here: it is a method library the improver can draw on, with sites supplying what simulation cannot calibrate.</p>
+<header class="sec" id="s3"><p class="tag">03 · PRINCIPLES</p><h2>Three Fixed Constraints, Five Fixed Rules</h2><p class="take">Scenes, chips and model sizes can change. Cost, the data boundary and latency cannot. Customers, regulators and third parties rely on the parts that do not change.</p></header>
+<div class="grid g2">
+<div class="card">
+<p><span class="k">FIXED · DOES NOT CHANGE</span></p>
+<ul>
+<li><strong>Cost.</strong> Hardware and operations per station must fit within what the customer will pay to stop a recurring mistake.</li>
+<li><strong>Data boundary.</strong> Raw images never leave the device. Features leave the site only with the customer’s authorization.</li>
+<li><strong>Latency.</strong> Sites often need responses within tens of milliseconds. For example, at a station that needs an answer in about 80 ms, one round trip to the cloud can take around 150 ms on the network alone, so the model cannot call the cloud for every decision.</li>
+</ul>
+</div>
+<div class="card">
+<p><span class="k">VARIABLE · CAN CHANGE</span></p>
+<ul>
+<li><strong>Scene templates</strong>: inspection, security, patrol, SOP…</li>
+<li><strong>Chips and boards</strong>: our own node or a partner’s device.</li>
+<li><strong>Model size</strong>: once the frame is in place, 4B can become 8B or 16B.</li>
+<li><strong>Training cadence</strong>: daily, weekly or monthly.</li>
+<li><strong>Where the co-node sits</strong>: on site, or at a remote location the customer approves.</li>
+</ul>
+<p>N0 / N1 / N2 are logical roles. A project does not need three devices.</p>
+</div>
+</div>
+<p>On top of these three constraints sit five rules:</p>
+<div class="principles">
+<ol type="1">
+<li><strong>Raw images stay on the device.</strong> Only filtered features leave it. Features leave the site only with the customer’s authorization, and we do not treat them as anonymous data. Across sites, only methods move, plus deltas the customer has agreed to in writing.</li>
+<li><strong>Evaluate before release.</strong> Whether a change touches rules, a feature library or model weights, it passes the same gate on the customer’s own evaluation set: new capability meets the bar, and nothing old regresses.</li>
+<li><strong>Sign everything; roll back in one step.</strong> Rules, feature libraries and weights are all signed versions. An unsigned package never loads, and any node returns to the last signed version in one step.</li>
+<li><strong>Separate evidence from judgment.</strong> We produce the evidence and draft open evaluation methods, but we never grade our own improvements. An independent third party makes the call.</li>
+<li><strong>Rules decide.</strong> Learned models supply evidence. Final actions belong to deterministic rules or a safety supervisor.</li>
+</ol>
+</div>
+<p>Rule 4 splits “verification” into three roles, held by different parties:</p>
+<div class="tw"><table>
+<colgroup>
+<col style="width: 33%" />
+<col style="width: 33%" />
+<col style="width: 33%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>Role</th>
+<th>What it covers</th>
+<th>Who does it</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Evidence production</td>
+<td>On-device instrumentation, outcome labels, tamper-evident logs, version and rollback records</td>
+<td>Must sit on site, inside the runtime: we do it</td>
+</tr>
+<tr class="even">
+<td>Evaluation method</td>
+<td>What to measure, how, and where the pass line sits</td>
+<td>An open protocol: we draft and publish it</td>
+</tr>
+<tr class="odd">
+<td>Judgment and sign-off</td>
+<td>Signing “pass” and carrying the liability</td>
+<td>Independent third parties: notified bodies, test labs, insurers</td>
+</tr>
+</tbody>
+</table></div>
+<p>A flight-recorder maker does not rule on the cause of a crash. We build the instrument, not the verdict.</p>
+<header class="sec" id="s4"><p class="tag">04 · HOW IT WORKS</p><h2>Two Kinds of Learning, Three Loops</h2><p class="take">Fix it on the node when you can. When weights must change, the co-node schedules training and the edge takes part. Transfer happens only between sites of the same kind.</p></header>
+<p>The Site Learning Layer is a learning process that happens on site. It is not cloud training, and it is not a general-purpose large model. What the customer sees is a scene product: an interface engine returns decisions in real time, while a learning engine in the background turns mistakes found on site into the next version of a rule or a model.</p>
+<div class="grid g2">
+<div class="card on">
+<p><span class="k">TYPE A · SITE CORRECTION, NO WEIGHT CHANGE</span> <span class="chip ok">SHIPPING</span></p>
+<p>An operator taps “this one is wrong”, or background review finds an error. If a rule, site code or the feature library can fix it, the node produces a new version on the spot, without waiting for central training. These fixes are fast, cheap and can be withdrawn immediately.</p>
+</div>
+<div class="card">
+<p><span class="k">TYPE B · COORDINATED TRAINING, WEIGHTS CHANGE</span> <span class="chip plan">AFTER ANCHOR</span></p>
+<p>Used only when the same kind of error keeps coming back and Type A cannot fix it. The N2 co-node schedules forward and backward passes in a training environment isolated per enterprise, and N1 takes part in the computation. N2 never sees raw images. New weights pass the evaluation gate and return to the nodes by OTA. Offline projects agree their update method separately.</p>
+</div>
+</div>
+<div class="grid g3">
+<div class="card">
+<p><span class="k">NODE · EVERY DEVICE</span> <span class="chip ok">LIVE</span></p>
+<p><strong>Run and notice</strong></p>
+<ul>
+<li>N0 turns images into features with a vision encoder; raw images are privatized there and never leave the device.</li>
+<li>N1 infers locally and returns results, while caching features and selecting samples in the background.</li>
+<li>One tap on a mistake puts the sample into the dataset. <span class="chip ok">SHIPPING</span></li>
+</ul>
+</div>
+<div class="card">
+<p><span class="k">SITE · ONE PLANT</span> <span class="chip wip">BUILDING</span></p>
+<p><strong>Learn this line</strong></p>
+<ul>
+<li>Type A fixes take effect on the node.</li>
+<li>Type B training is scheduled by N2, with the edge taking part.</li>
+<li>Private evaluation gate: new capability meets the bar; nothing old regresses.</li>
+<li>Enterprise accounts are isolated; site know-how stays with the customer.</li>
+</ul>
+</div>
+<div class="card">
+<p><span class="k">FLEET · SAME-FAMILY TRANSFER</span> <span class="chip plan">ROADMAP</span></p>
+<p><strong>Transfer only between like sites</strong></p>
+<ul>
+<li>Patrol learns from patrol, inspection from inspection; unlike scenes do not help each other.</li>
+<li>Start with two sites on the same campus.</li>
+<li>What moves is rules, feature libraries or adapters; features leave a site only with authorization.</li>
+</ul>
+</div>
+</div>
+<div class="callout">
+<p><strong>Why it compounds.</strong> Each new site of the same kind starts from rules, feature libraries or adapters already proven at earlier sites, so it needs less new adaptation. What ships today is the node runtime and Type A correction. Type B training and same-family transfer are exactly what the proof plan measures.</p>
+</div>
+<p>Fleet here means “a fleet of sites of the same kind”. Nothing is pooled: no site’s raw images reach another site, and none reach us.</p>
+<p>The three loops differ not in hardware but in timescale, learning signal and the metric each must protect.</p>
+<div class="tw"><table>
+<colgroup>
+<col style="width: 25%" />
+<col style="width: 25%" />
+<col style="width: 25%" />
+<col style="width: 25%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th></th>
+<th>Node</th>
+<th>Site</th>
+<th>Fleet (same-family)</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Timescale</td>
+<td>Milliseconds to seconds</td>
+<td>Type A any time; Type B daily, weekly or monthly</td>
+<td>Weeks to months</td>
+</tr>
+<tr class="even">
+<td>Learns</td>
+<td>When it is uncertain and should flag; which rule or feature-library version to use</td>
+<td>This site’s long-tail classes and judgment standards</td>
+<td>Fixes reusable across scenes of the same kind</td>
+</tr>
+<tr class="odd">
+<td>Learns from</td>
+<td>Its own confidence; conflicts between rules and model; a human tap</td>
+<td>Human corrections, background review, outcomes that arrive later (re-judgment verdicts, alarm confirmations)</td>
+<td>Deltas and evaluation results from several like sites, never raw images</td>
+</tr>
+<tr class="even">
+<td>Core metric</td>
+<td>Flag precision and recall; latency</td>
+<td>Time for a fix to take effect; new-capability pass rate; negative flip rate</td>
+<td>New adaptation and time to competence at the second like site</td>
+</tr>
+<tr class="odd">
+<td>Runs on</td>
+<td>N0 sense + N1 learn</td>
+<td>N1 + N2 co-node (on site or approved remote)</td>
+<td>Signed rules, feature libraries and adapters; no customer raw data</td>
+</tr>
+</tbody>
+</table></div>
+<figure class="dia"><svg viewBox="0 0 760 324" role="img" aria-label="Three loops: slower going outward, more abstract going outward, raw images stay on the device"><defs><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="ahd"/></marker></defs><text x="24" y="30" class="ink" font-size="15" font-weight="600">Three loops: slower going outward, more abstract going outward, raw images stay on the device</text><rect x="12" y="48" width="476" height="234" rx="8" class="bound"/><text x="12" y="304" class="q" font-size="11.5">Inside the dashed line = one customer site: raw images never leave the device; features leave only with authorization</text><path d="M168 104V80H328V104" class="ln" marker-end="url(#ah)"/><path d="M408 104V80H568V104" class="ln" marker-end="url(#ah)"/><path d="M568 212V244H408V212" class="ln" marker-end="url(#ah)"/><path d="M328 212V244H168V212" class="ln" marker-end="url(#ah)"/><text x="248" y="72" class="q" font-size="11.5" text-anchor="middle">features and human-tapped samples</text><text x="500" y="72" class="q" font-size="11.5">deltas + eval records (authorized)</text><text x="500" y="262" class="q" font-size="11.5">a better start for like sites</text><text x="248" y="262" class="q" font-size="11.5" text-anchor="middle">signed rules, feature libraries or weights</text><rect x="24" y="104" width="208" height="108" rx="8" class="bx"/><text x="40" y="130" class="ink" font-size="14.5" font-weight="600">Node · ms to s</text><text x="40" y="156" class="ink" font-size="12">N0 sense + N1 learn</text><text x="40" y="176" class="q" font-size="12">Learns: when to flag</text><text x="40" y="196" class="q" font-size="12">Metric: flag precision / recall</text><rect x="264" y="104" width="208" height="108" rx="8" class="accentbox"/><text x="280" y="130" class="ink" font-size="14.5" font-weight="600">Site · A any time, B daily</text><text x="280" y="156" class="ink" font-size="12">N1 + N2 co-node</text><text x="280" y="176" class="q" font-size="12">Learns: local long tail</text><text x="280" y="196" class="q" font-size="12">Metric: fix time, negative flips</text><rect x="504" y="104" width="208" height="108" rx="8" class="bx"/><text x="520" y="130" class="ink" font-size="14.5" font-weight="600">Fleet · same-family</text><text x="520" y="156" class="ink" font-size="12">Only between like scenes</text><text x="520" y="176" class="q" font-size="12">Learns: reusable fixes</text><text x="520" y="196" class="q" font-size="12">Metric: new adaptation needed</text></svg><figcaption>Node, Site and same-family transfer: what flows out, what flows back</figcaption></figure>
+<p>One change, end to end:</p>
+<div class="steps">
+<ol type="1">
+<li><strong>Capture.</strong> N0 outputs only features. N1 caches low-confidence decisions and samples a human flagged, together with their features, on the device.</li>
+<li><strong>Review.</strong> Background review auto-confirms part of the candidates and hands the uncertain ones to a person. Outcomes that arrive later (a re-judgment hours afterwards) flow back as labels.</li>
+<li><strong>Try Type A first.</strong> If a rule, site code or the feature library can fix it, the node produces a new version directly.</li>
+<li><strong>Type B if needed.</strong> N2 schedules forward and backward passes in the enterprise’s isolated training environment, and N1 takes part. N2 never sees raw images. Nothing is trained in our cloud.</li>
+<li><strong>Evaluation gate.</strong> Type A and Type B pass the same gate: new capability meets the bar, the negative flip rate on old capability stays under its limit, and quantization loss is within tolerance.</li>
+<li><strong>Sign, release, roll back.</strong> Once signed, the version goes to an A/B slot on one station first. Any node returns to the last signed version in one step. Every step is written to the evidence log.</li>
+</ol>
+</div>
+<p>The negative flip rate is the share of samples the old model got right that the new model gets wrong (<a href="https://arxiv.org/abs/2011.09161">Yan et al., CVPR 2021</a>). Plants tolerate “not learned yet” far better than “worse after the update”, so it is a hard gate.</p>
+<header class="sec" id="s5"><p class="tag">05 · ARCHITECTURE</p><h2>Three Logical Nodes: Sense, Learn, Coordinate</h2><p class="take">Inference stays on site; training is coordinated on demand. Raw images stop at the sense node, only features leave the device, and the co-node schedules training without ever seeing raw images.</p></header>
+<figure class="dia"><svg viewBox="0 0 760 640" role="img" aria-label="Inference on site, training on demand: raw images stop at the sense node"><defs><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="ahd"/></marker></defs><text x="24" y="30" class="ink" font-size="15" font-weight="600">Inference on site, training on demand: raw images stop at the sense node</text><text x="24" y="50" class="q" font-size="11.5">Reference architecture · one customer site · N0 / N1 / N2 are logical roles, not three devices</text><rect x="24" y="64" width="216" height="72" rx="8" class="bx"/><text x="40" y="88" class="ink" font-size="13" font-weight="600">Optional cloud large model</text><text x="40" y="106" class="q" font-size="11.5">If unfixable on site and online</text><text x="40" y="122" class="q" font-size="11.5">Off by default; customer enables</text><rect x="272" y="64" width="216" height="72" rx="8" class="bx"/><text x="288" y="88" class="ink" font-size="13" font-weight="600">State Labs release source</text><text x="288" y="106" class="q" font-size="11.5">Signed models, rule templates</text><text x="288" y="122" class="q" font-size="11.5">No customer data at all</text><rect x="520" y="64" width="216" height="72" rx="8" class="bx"/><text x="536" y="88" class="ink" font-size="13" font-weight="600">Third-party auditor</text><text x="536" y="106" class="q" font-size="11.5">Notified body, lab, insurer</text><text x="536" y="122" class="q" font-size="11.5">Read-only evidence; own verdict</text><rect x="24" y="176" width="712" height="420" rx="8" class="bound"/><text x="40" y="584" class="acc" font-size="11.5" font-weight="600">Site boundary · raw images never leave the device · features leave only with authorization</text><rect x="40" y="208" width="180" height="280" rx="8" class="nodebox"/><text x="56" y="232" class="ink" font-size="13" font-weight="600">N0 sense node</text><text x="56" y="250" class="q" font-size="11.5">~1–1.5 TOPS · ViT</text><rect x="52" y="266" width="156" height="36" rx="8" class="bx"/><text x="64" y="289" class="ink" font-size="12">Camera · glasses</text><rect x="52" y="310" width="156" height="36" rx="8" class="bx"/><text x="64" y="333" class="ink" font-size="12">Robot dog · patrol car</text><rect x="52" y="354" width="156" height="36" rx="8" class="bx"/><text x="64" y="377" class="ink" font-size="12">Image → features</text><rect x="52" y="400" width="156" height="72" rx="8" class="accentbox"/><text x="64" y="424" class="ink" font-size="12" font-weight="600">Raw images stop here</text><text x="64" y="444" class="acc" font-size="12">Never leave</text><rect x="264" y="208" width="216" height="344" rx="8" class="accentbox"/><text x="280" y="232" class="ink" font-size="13" font-weight="600">N1 learn node (minimum)</text><text x="280" y="250" class="q" font-size="11.5">From ~20 TOPS · 4B–8B models</text><rect x="276" y="266" width="192" height="36" rx="8" class="bx"/><text x="288" y="289" class="ink" font-size="12">UI engine: live results</text><rect x="276" y="310" width="192" height="36" rx="8" class="bx"/><text x="288" y="333" class="ink" font-size="12">Learner: cache and select</text><rect x="276" y="354" width="192" height="36" rx="8" class="bx"/><text x="288" y="377" class="ink" font-size="12">Tap "wrong" → dataset</text><rect x="276" y="398" width="192" height="36" rx="8" class="bx"/><text x="288" y="421" class="ink" font-size="12">A: rules / code / features</text><rect x="276" y="442" width="192" height="36" rx="8" class="bx"/><text x="288" y="465" class="ink" font-size="12">Compute for Type B training</text><rect x="276" y="486" width="192" height="36" rx="8" class="bx"/><text x="288" y="509" class="ink" font-size="12">A/B slots · sign · rollback</text><rect x="524" y="208" width="196" height="236" rx="8" class="nodebox"/><text x="540" y="232" class="ink" font-size="13" font-weight="600">N2 co-node</text><text x="540" y="250" class="q" font-size="11.5">On site, or approved remote</text><rect x="536" y="266" width="172" height="36" rx="8" class="bx"/><text x="548" y="289" class="ink" font-size="12">Isolated per enterprise</text><rect x="536" y="310" width="172" height="36" rx="8" class="bx"/><text x="548" y="333" class="ink" font-size="12">Schedules fwd / bwd</text><rect x="536" y="354" width="172" height="36" rx="8" class="bx"/><text x="548" y="377" class="ink" font-size="12">Background review</text><rect x="536" y="398" width="172" height="36" rx="8" class="bx"/><text x="548" y="421" class="ink" font-size="12">Versions, evidence log</text><rect x="524" y="208" width="196" height="236" rx="8" fill="none" stroke="var(--sky)" stroke-dasharray="3 4" stroke-width="1"/><rect x="524" y="476" width="196" height="76" rx="8" class="bx"/><text x="540" y="500" class="ink" font-size="13" font-weight="600">Customer systems</text><text x="540" y="518" class="q" font-size="11.5">Security, MES, alerts</text><text x="540" y="534" class="q" font-size="11.5">Receive structured events</text><path d="M220 300H262" class="ln" marker-end="url(#ah)"/><text x="242" y="284" class="q" font-size="10.5" text-anchor="middle">visual</text><text x="242" y="297" class="q" font-size="10.5" text-anchor="middle">features</text><path d="M480 288H522" class="ln" marker-end="url(#ah)"/><text x="502" y="272" class="q" font-size="10.5" text-anchor="middle">filtered</text><text x="502" y="285" class="q" font-size="10.5" text-anchor="middle">features</text><path d="M522 340H482" class="ln" marker-end="url(#ah)"/><text x="502" y="356" class="q" font-size="10.5" text-anchor="middle">OTA</text><text x="502" y="369" class="q" font-size="10.5" text-anchor="middle">new ver.</text><path d="M262 420H222" class="ln" marker-end="url(#ah)"/><text x="242" y="436" class="q" font-size="10.5" text-anchor="middle">updated</text><text x="242" y="449" class="q" font-size="10.5" text-anchor="middle">sensing</text><path d="M480 514H522" class="ln" marker-end="url(#ah)"/><path d="M384 136V158H600V206" class="ln" marker-end="url(#ah)"/><text x="392" y="152" class="q" font-size="11">signed models &amp; methods</text><path d="M680 208V138" class="ln" marker-end="url(#ah)"/><text x="688" y="170" class="q" font-size="11">evidence</text><path d="M132 138V160H372V206" class="ln dash" marker-end="url(#ah)" marker-start="url(#ah)"/><text x="140" y="152" class="q" font-size="11">features only, opt-in</text></svg><figcaption>Reference architecture: N0 sense, N1 learn, N2 coordinate; inference on site, training on demand</figcaption></figure>
+<p><strong>N0 · Sense.</strong> The sensing unit on a camera, a pair of glasses, a robot dog or a patrol vehicle runs only a vision encoder (ViT) and turns images into features. Raw images are privatized here and never leave the device.</p>
+<p><strong>N1 · Learn.</strong> Infers in real time and returns results to the user (the interface engine). In the background, a learning engine caches features, selects samples and takes human corrections. Type A fixes take effect here. N1 takes part in training but does not train alone: today’s edge NPUs are designed for inference and cannot hold training intermediates.</p>
+<p><strong>N2 · Coordinate.</strong> Keeps a training environment isolated per enterprise, schedules nodes into Type B training, and manages versions and evidence. It never sees raw images. It can sit on site or at a remote location the customer approves, and it is called on demand, never blocking on-site responses.</p>
+<p><strong>Only three parties sit outside the boundary.</strong> An optional cloud large model, used only where the site cannot fix a problem and networking is allowed, is off by default. The State Labs release source publishes only signed base models, rule templates and methods, and holds no customer data. A third-party auditor — a notified body, test lab or insurer — has read-only access to evidence.</p>
+<p><strong>The three nodes and current specs.</strong></p>
+<div class="tw"><table>
+<colgroup>
+<col style="width: 33%" />
+<col style="width: 33%" />
+<col style="width: 33%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>Node</th>
+<th>Current spec (engineering judgment)</th>
+<th>Role</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>N0 · Sense node</td>
+<td>About 1–1.5 TOPS; runs only a vision encoder</td>
+<td>Turns images into features; raw images never leave the device</td>
+</tr>
+<tr class="even">
+<td>N1 · Learn node</td>
+<td>From about 20 TOPS; the next mainstream is 50–100 TOPS; 4B–8B models. Ships today on an Arm64 host + a Rockchip RK1828-class accelerator</td>
+<td><strong>The minimum node for site learning.</strong> Local inference, feature cache, Type A fixes; takes part in training, does not train alone</td>
+</tr>
+<tr class="odd">
+<td>N2 · Co-node</td>
+<td>A site server, or a remote location the customer approves</td>
+<td>Enterprise-isolated training environment; schedules Type B training; version, signature and evidence ledger</td>
+</tr>
+</tbody>
+</table></div>
+<p>These compute and model sizes are current engineering judgments, not frozen specs. N0 / N1 / N2 are logical roles: one device can hold two of them.</p>
+<p><span class="k">STATUS</span> The node runtime and Type A correction are shipping. Type B coordinated training, the signed release channel and egress counting are design goals on the roadmap.</p>
+<h3 id="data-the-scene-first-then-the-dimensions">Data: the scene first, then the dimensions</h3>
+<div class="grid g3">
+<div class="card">
+<p><span class="k">01 · DEFINE THE SCENE</span></p>
+<p>State the process, the correct action and the failure conditions first. Then decide which objects to observe and which dimensions to record.</p>
+</div>
+<div class="card">
+<p><span class="k">02 · RECORD OBSERVATIONS</span></p>
+<p>Trajectories of people, tools and robot arms; physical quantities such as height, size and deformation; positive and negative samples. The failed samples matter most.</p>
+</div>
+<div class="card">
+<p><span class="k">03 · DERIVE METRICS</span></p>
+<p>Over time windows, derive takt, throughput, frequency and maximum deformation from the observations, to review errors and compare versions.</p>
+</div>
+</div>
+<p>Data leaves the device in only two forms: filtered features (latent tokens), or a vector store inside the plant. These scene-defined fields — not any particular model architecture — will become the surface that robot arms, robots and integrators connect to later. It is too early to settle on a model architecture.</p>
+<div class="callout">
+<p><strong>Current boundary.</strong> We are validating visual perception, SOP checks and on-site feedback first. Directly orchestrating MES / ERP, taking over a production line, or bringing robots online through a unified interface are not part of current delivery.</p>
+</div>
+<header class="sec" id="s6"><p class="tag">06 · PRODUCT</p><h2>Two Ways to Deliver, One Learning Mechanism</h2><p class="take">Customers buy scene products that work out of the box. Different scenes and devices reuse the same feedback collection, coordinated training and version updates.</p></header>
+<figure class="dia"><svg viewBox="0 0 760 590" role="img" aria-label="Three logical nodes, two ways to deliver, nine scenes"><defs><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="ahd"/></marker></defs><text x="24" y="30" class="ink" font-size="15" font-weight="600">Three logical nodes, two ways to deliver, nine scenes</text><text x="24" y="50" class="q" font-size="11.5">Solid: in use or in negotiation · Dashed: planned or unproven · Green: fastest-moving scenes</text><text x="24" y="78" class="acc" font-size="11.5" font-weight="600">Logical nodes</text><text x="264" y="78" class="acc" font-size="11.5" font-weight="600">Delivery forms</text><text x="544" y="78" class="acc" font-size="11.5" font-weight="600">Scenes</text><rect x="24" y="88" width="176" height="104" rx="8" class="bx"/><text x="40" y="112" class="ink" font-size="13" font-weight="600">N0 sense</text><text x="40" y="136" class="q" font-size="11.5">~1–1.5 TOPS</text><text x="40" y="154" class="q" font-size="11.5">Vision encoder only</text><text x="40" y="172" class="q" font-size="11.5">Raw images stay</text><rect x="24" y="208" width="176" height="168" rx="8" class="accentbox"/><text x="40" y="232" class="ink" font-size="13" font-weight="600">N1 learn</text><text x="40" y="250" class="acc" font-size="11.5">Minimum learning node</text><text x="40" y="274" class="q" font-size="11.5">From ~20 TOPS</text><text x="40" y="292" class="q" font-size="11.5">Next gen 50–100 TOPS</text><text x="40" y="310" class="q" font-size="11.5">4B–8B models</text><text x="40" y="328" class="q" font-size="11.5">Infer, cache, A fixes</text><text x="40" y="346" class="q" font-size="11.5">Helps train, not alone</text><rect x="24" y="392" width="176" height="112" rx="8" class="bx"/><text x="40" y="416" class="ink" font-size="13" font-weight="600">N2 co-node</text><text x="40" y="440" class="q" font-size="11.5">On site or remote</text><text x="40" y="458" class="q" font-size="11.5">Per-enterprise training</text><text x="40" y="476" class="q" font-size="11.5">Never sees raw images</text><rect x="264" y="88" width="216" height="56" rx="8" class="bx"/><text x="280" y="112" class="ink" font-size="13" font-weight="600">Dev &amp; evaluation kit</text><text x="280" y="130" class="q" font-size="11.5">Board + evaluation license</text><rect x="264" y="160" width="216" height="56" rx="8" class="accentbox"/><text x="280" y="184" class="ink" font-size="13" font-weight="600">Out-of-box node (AIBOX)</text><text x="280" y="202" class="q" font-size="11.5">NPU, runtime, models, updates</text><rect x="264" y="232" width="216" height="56" rx="8" class="bx"/><text x="280" y="256" class="ink" font-size="13" font-weight="600">Chip-model module</text><text x="280" y="274" class="q" font-size="11.5">M.2 card + preloaded models</text><rect x="264" y="304" width="216" height="56" rx="8" class="bx"/><text x="280" y="328" class="ink" font-size="13" font-weight="600">Capability base</text><text x="280" y="346" class="q" font-size="11.5">Base models, runtime, tools</text><rect x="264" y="376" width="216" height="56" rx="8" class="accentbox"/><text x="280" y="400" class="ink" font-size="13" font-weight="600">Partner device port</text><text x="280" y="418" class="q" font-size="11.5">Per-board runtime, pipeline</text><rect x="264" y="448" width="216" height="56" rx="8" class="bx"/><text x="280" y="472" class="ink" font-size="13" font-weight="600">Coordination &amp; control</text><text x="280" y="490" class="q" font-size="11.5">Scheduling, signing, ledger</text><path d="M200 292L262 116" class="ln"/><path d="M200 292L262 188" class="ln"/><path d="M200 292L262 260" class="ln"/><path d="M200 292L262 332" class="ln"/><path d="M200 292L262 404" class="ln"/><path d="M200 448L262 476" class="ln"/><rect x="544" y="88" width="192" height="40" rx="8" class="bx"/><text x="560" y="113" class="ink" font-size="12.5">Embodied reference</text><rect x="544" y="138" width="192" height="40" rx="8" class="accentbox"/><text x="560" y="163" class="ink" font-size="12.5" font-weight="600">Patrol · dog, wheeled</text><rect x="544" y="188" width="192" height="40" rx="8" class="accentbox"/><text x="560" y="213" class="ink" font-size="12.5" font-weight="600">Security · direct</text><rect x="544" y="238" width="192" height="40" rx="8" class="accentbox"/><text x="560" y="263" class="ink" font-size="12.5" font-weight="600">PCB inspection</text><rect x="544" y="288" width="192" height="40" rx="8" class="bx"/><text x="560" y="313" class="ink" font-size="12.5">Assembly SOP compliance</text><rect x="544" y="338" width="192" height="40" rx="8" class="bx"/><text x="560" y="363" class="ink" font-size="12.5">Smart cockpit</text><rect x="544" y="388" width="192" height="40" rx="8" class="bx"/><text x="560" y="413" class="ink" font-size="12.5">Pet robot</text><rect x="544" y="438" width="192" height="40" rx="8" class="bx"/><text x="560" y="463" class="ink" font-size="12.5">Welding process learning</text><rect x="544" y="488" width="192" height="40" rx="8" class="accentbox"/><text x="560" y="513" class="ink" font-size="12.5" font-weight="600">Glasses · partner</text><path d="M480 116L544 108" class="ln dash"/><path d="M480 188L544 158" class="ln"/><path d="M480 188L544 208" class="ln"/><path d="M480 188L544 258" class="ln"/><path d="M480 188L544 308" class="ln"/><path d="M480 260L544 308" class="ln dash"/><path d="M480 332L544 358" class="ln"/><path d="M480 332L544 408" class="ln"/><path d="M480 332L544 458" class="ln"/><path d="M480 404L544 508" class="ln"/><text x="264" y="560" class="q" font-size="11.5">Coordination &amp; control serves every scene that learns on site</text></svg><figcaption>Logical nodes · delivery forms · scenes</figcaption></figure>
+<div class="grid g2">
+<div class="card on">
+<p><span class="k">OWN NODE · STANDARD DELIVERY</span></p>
+<p>NPU, runtime, models and the update mechanism come pre-integrated. Customers use it out of the box through a UI or API, with less on-site deployment.</p>
+</div>
+<div class="card">
+<p><span class="k">PARTNER DEVICE · ADAPTED PER BOARD</span></p>
+<p>Take industrial glasses: the hardware comes from a partner. We rebuild the runtime and data pipeline for that board and tune the train/infer rhythm; the back-end coordination and update logic is reused. Porting effort varies widely across mobile compute platforms.</p>
+</div>
+</div>
+<div class="grid g3">
+<div class="card">
+<p><strong>Dev &amp; evaluation kit</strong> — an RK3588 + RK1828 board with an evaluation license, to validate accuracy and latency in the customer’s own scenes.</p>
+</div>
+<div class="card">
+<p><strong>Out-of-box node (AIBOX)</strong> — connects to existing cameras or site equipment, with semantic video search, without changing existing systems.</p>
+</div>
+<div class="card">
+<p><strong>Chip-model module</strong> — an RK1828 M.2 card with preloaded models and license, integrated into the customer’s own hardware. The long-term volume form.</p>
+</div>
+<div class="card">
+<p><strong>Capability base</strong> — base weights, runtime and fine-tuning toolchain, delivered once.</p>
+</div>
+<div class="card">
+<p><strong>Partner device adaptation</strong> — the runtime and data pipeline ported to a partner’s board, connected to the same coordination and updates.</p>
+</div>
+<div class="card">
+<p><strong>Coordination &amp; control plane (N2)</strong> — training scheduling, signed release, rollback and the evidence ledger, for every scene that learns on site.</p>
+</div>
+</div>
+<div class="callout">
+<p><strong>Nine scenes, three roles.</strong> Moving fastest are PCB inspection changeovers, security video understanding, industrial glasses and mobile patrol. PCB plants change products often and demand high accuracy and confidentiality: workers supply a sample board and mark false calls, and the node updates its local feature library. Security is delivered by us directly to customers, and what they value is exactly local learning. Industrial glasses are delivered on partner devices, for field inspection work in sectors such as power. Robot dogs and wheeled patrol vehicles sense changes while moving through open environments, and segments judged wrongly are queued for review. Assembly SOP compliance and the smart cockpit run in production. Welding, pet robots and the embodied reference design move at their own pace.</p>
+</div>
+<header class="sec" id="s7"><p class="tag">07 · POSITION</p><h2>Between Clouds and Silicon, We Hold the Site</h2><p class="take">Scene owners bring tasks and feedback; chip platforms bring edge compute. We connect the two: a neutral layer between them, on site.</p></header>
+<p>In the six-layer stack, we hold one and a half layers. Partners sit beside us; rivals sit in our layer or bundle it into their own.</p>
+<div class="tw"><table>
+<colgroup>
+<col style="width: 33%" />
+<col style="width: 33%" />
+<col style="width: 33%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>Layer</th>
+<th>Our role</th>
+<th>Status</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>1 · Silicon</td>
+<td>Compile our models to the customer’s NPU</td>
+<td><span class="chip ok">SHIPPED</span> main platform</td>
+</tr>
+<tr class="even">
+<td>2 · Runtime</td>
+<td>Core product: on-device sVL / sVLA</td>
+<td><span class="chip ok">SHIPPED</span></td>
+</tr>
+<tr class="odd">
+<td>3 · Device</td>
+<td>Our own out-of-box node; partner devices adapted per board</td>
+<td><span class="chip wip">PILOT</span></td>
+</tr>
+<tr class="even">
+<td>4 · Site</td>
+<td>Scene packs for inspection changeovers, security, patrol and SOP</td>
+<td><span class="chip ok">DEPLOYED</span></td>
+</tr>
+<tr class="odd">
+<td>5 · Cloud</td>
+<td>Only where the site cannot fix it and networking is allowed</td>
+<td><span class="chip plan">OPTIONAL</span> off by default</td>
+</tr>
+<tr class="even">
+<td>6 · Site learning</td>
+<td>Our category: N0 → N1 → N2, two kinds of learning, same-family transfer</td>
+<td><span class="chip wip">BUILDING</span> no multi-site evidence yet</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>One layer, many chips.</strong> The host CPU’s instruction set decides the operating system and toolchain, so we track chips in four groups: x86 industrial PCs, Arm edge SoCs, RISC-V hosts, and add-on NPU accelerators. Today our own nodes ship on Arm plus an add-on accelerator (Rockchip RK3588 / RK3576 with RK1820 / RK1828), and we are adapting to mobile compute platforms on partner devices. We do not claim chip neutrality until a port has been demonstrated.</p>
+<p><strong>What chips are still missing.</strong> Today’s edge NPUs are designed for inference: on-chip SRAM holds inference, but not the intermediates of training, and memory is the first bottleneck of on-device training (<a href="https://arxiv.org/abs/2206.15472">Lin et al., NeurIPS 2022</a>). We want to define a train-and-infer spec with chip partners: SRAM for inference, larger external memory to cache training intermediates. We will write that spec only after several chips have run Type B training.</p>
+<div class="callout">
+<p><strong>Why neutrality is worth something.</strong> Every chip vendor has its own software stack. The more fragmented silicon gets — across vendors, regions and instruction sets — the more one update channel across all of it is worth.</p>
+</div>
+<p><strong>What we open, and what we do not.</strong> An open runtime and node-learning SDK run on partner boards, to find demand and evidence worldwide; base templates flow back as open source. Industry templates, site data and the signed update channel are never open-sourced.</p>
+<header class="sec" id="s8"><p class="tag">08 · SECURITY</p><h2>Data Boundary and Threat Model</h2><p class="take">What actually leaves the device? Can it be turned back into images? Six questions, each marked shipped, proposed or open.</p></header>
+<div class="tw"><table>
+<colgroup>
+<col style="width: 33%" />
+<col style="width: 33%" />
+<col style="width: 33%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>Question</th>
+<th>Design</th>
+<th>Status</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>1 · What leaves the device</td>
+<td>Raw images never leave. What leaves is features extracted by N0 and filtered by N1 (latent tokens). Features leave the site only with customer authorization and are not treated as anonymous</td>
+<td><span class="chip wip">PROPOSED</span> principle · <span class="chip open">OPEN</span> fields, dimensions and frequency</td>
+</tr>
+<tr class="even">
+<td>2 · Where gradients are computed</td>
+<td>N2 schedules forward and backward passes in an enterprise-isolated environment, with N1 taking part; N2 never sees raw images; on site or at an approved remote location; never in our cloud</td>
+<td><span class="chip wip">PROPOSED</span></td>
+</tr>
+<tr class="odd">
+<td>3 · Feature inversion</td>
+<td>Test which reconstruction attacks can recover images from exported features, split-training intermediates and deltas, and publish the test method</td>
+<td><span class="chip open">OPEN</span> problems 5 and 6</td>
+</tr>
+<tr class="even">
+<td>4 · Protections</td>
+<td>Model encryption on the main platform; signed rule, feature-library and model packages; virtual isolation of enterprise accounts; separate keys for release and evidence logs; differential privacy and secure aggregation under evaluation</td>
+<td><span class="chip ok">SHIPPED</span> encryption · <span class="chip wip">PROPOSED</span> the rest</td>
+</tr>
+<tr class="odd">
+<td>5 · Proof of zero raw-image egress</td>
+<td>A per-node egress byte counter the customer can export and a third party can read</td>
+<td><span class="chip wip">PROPOSED</span> log format pending</td>
+</tr>
+<tr class="even">
+<td>6 · Release</td>
+<td>Evaluation gate → signed package → A/B slot → one-step rollback; OTA only where the site allows networking, offline projects agreed separately; records kept five years, aligned with EU 2023/1230</td>
+<td><span class="chip wip">PROPOSED</span></td>
+</tr>
+</tbody>
+</table></div>
+<header class="sec" id="s9"><p class="tag">09 · DIRECTION</p><h2>Where the Architecture Goes: The Frame Stays, the Contents Change</h2><p class="take">These six directions are our inference from two settled points — the three fixed constraints and the two kinds of learning. They are judgments, not commitments.</p></header>
+<figure class="dia"><svg viewBox="0 0 760 424" role="img" aria-label="The frame stays, the contents change: six directions across four stages"><defs><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="ahd"/></marker></defs><text x="24" y="30" class="ink" font-size="15" font-weight="600">The frame stays, the contents change: six directions across four stages</text><rect x="140" y="48" width="144" height="32" rx="8" class="accentbox"/><text x="152" y="69" class="acc" font-size="12.5" font-weight="600">1 · Delivering</text><rect x="292" y="48" width="144" height="32" rx="8" class="bx"/><text x="304" y="69" class="ink" font-size="12.5" font-weight="600">2 · Draw the base</text><rect x="444" y="48" width="144" height="32" rx="8" class="bx"/><text x="456" y="69" class="ink" font-size="12.5" font-weight="600">3 · After anchors</text><rect x="596" y="48" width="144" height="32" rx="8" class="bx"/><text x="608" y="69" class="ink" font-size="12.5" font-weight="600">4 · Standard</text><text x="24" y="118" class="ink" font-size="12.5" font-weight="600">Learning</text><rect x="140" y="92" width="144" height="54" rx="8" class="accentbox"/><text x="152" y="114" class="ink" font-size="11.5">Mostly Type A</text><text x="152" y="132" class="q" font-size="11.5">Tap → dataset</text><rect x="292" y="92" width="144" height="54" rx="8" class="bx"/><text x="304" y="114" class="ink" font-size="11.5">A &amp; B share one gate</text><text x="304" y="132" class="q" font-size="11.5">Reviewer, human apart</text><rect x="444" y="92" width="144" height="54" rx="8" class="bx"/><text x="456" y="114" class="ink" font-size="11.5">Type B via N2</text><text x="456" y="132" class="q" font-size="11.5">N1 joins compute</text><rect x="596" y="92" width="144" height="54" rx="8" class="bx"/><text x="608" y="114" class="ink" font-size="11.5">Daily, weekly, monthly</text><text x="608" y="132" class="q" font-size="11.5">Training is routine</text><text x="24" y="180" class="ink" font-size="12.5" font-weight="600">Compute</text><rect x="140" y="154" width="144" height="54" rx="8" class="accentbox"/><text x="152" y="176" class="ink" font-size="11.5">N1 from ~20 TOPS</text><text x="152" y="194" class="q" font-size="11.5">4B–8B models</text><rect x="292" y="154" width="144" height="54" rx="8" class="bx"/><text x="304" y="176" class="ink" font-size="11.5">N0–N2 per scene</text><text x="304" y="194" class="q" font-size="11.5">Model size flexible</text><rect x="444" y="154" width="144" height="54" rx="8" class="bx"/><text x="456" y="176" class="ink" font-size="11.5">N1 50–100 TOPS</text><text x="456" y="194" class="q" font-size="11.5">Swap to 8B, 16B</text><rect x="596" y="154" width="144" height="54" rx="8" class="bx"/><text x="608" y="176" class="ink" font-size="11.5">Train-and-infer spec</text><text x="608" y="194" class="q" font-size="11.5">SRAM + ext. memory</text><text x="24" y="242" class="ink" font-size="12.5" font-weight="600">Data egress</text><rect x="140" y="216" width="144" height="54" rx="8" class="accentbox"/><text x="152" y="238" class="ink" font-size="11.5">Raw images stay</text><text x="152" y="256" class="q" font-size="11.5">Only features leave</text><rect x="292" y="216" width="144" height="54" rx="8" class="bx"/><text x="304" y="238" class="ink" font-size="11.5">Schema v1</text><text x="304" y="256" class="q" font-size="11.5">Exported-field list</text><rect x="444" y="216" width="144" height="54" rx="8" class="bx"/><text x="456" y="238" class="ink" font-size="11.5">Features as interface</text><text x="456" y="256" class="q" font-size="11.5">Authorized per field</text><rect x="596" y="216" width="144" height="54" rx="8" class="bx"/><text x="608" y="238" class="ink" font-size="11.5">Third parties via</text><text x="608" y="256" class="q" font-size="11.5">the schema</text><text x="24" y="304" class="ink" font-size="12.5" font-weight="600">Transfer</text><rect x="140" y="278" width="144" height="54" rx="8" class="accentbox"/><text x="152" y="300" class="ink" font-size="11.5">One site</text><rect x="292" y="278" width="144" height="54" rx="8" class="bx"/><text x="304" y="300" class="ink" font-size="11.5">Scene-family registry</text><text x="304" y="318" class="q" font-size="11.5">Own/partner templates</text><rect x="444" y="278" width="144" height="54" rx="8" class="bx"/><text x="456" y="300" class="ink" font-size="11.5">Same-family transfer</text><text x="456" y="318" class="q" font-size="11.5">Same campus first</text><rect x="596" y="278" width="144" height="54" rx="8" class="bx"/><text x="608" y="300" class="ink" font-size="11.5">Many plants, one way</text><text x="608" y="318" class="q" font-size="11.5">De facto standard</text><text x="24" y="366" class="ink" font-size="12.5" font-weight="600">Devices</text><rect x="140" y="340" width="144" height="54" rx="8" class="accentbox"/><text x="152" y="362" class="ink" font-size="11.5">Own out-of-box node</text><text x="152" y="380" class="q" font-size="11.5">Partner boards ported</text><rect x="292" y="340" width="144" height="54" rx="8" class="bx"/><text x="304" y="362" class="ink" font-size="11.5">Porting kit</text><text x="304" y="380" class="q" font-size="11.5">Porting cost tracked</text><rect x="444" y="340" width="144" height="54" rx="8" class="bx"/><text x="456" y="362" class="ink" font-size="11.5">Coordination reused</text><rect x="596" y="340" width="144" height="54" rx="8" class="bx"/><text x="608" y="362" class="ink" font-size="11.5">New chip, same spec</text><text x="608" y="380" class="q" font-size="11.5">onboards</text><path d="M140 408H744" class="ln" marker-end="url(#ah)"/><text x="440" y="420" class="q" font-size="11" text-anchor="middle">Only stage 1 has a date; later stages follow dependencies</text></svg><figcaption>Architecture evolution: learning, compute, data egress, transfer and devices across four stages (inference)</figcaption></figure>
+<div class="grid g2">
+<div class="card">
+<p><span class="k">DIRECTION 1 · TYPE A ALWAYS COMES FIRST</span></p>
+<p><em>Inference:</em> Most on-site errors can be fixed with rules, site code or the feature library, and such fixes take effect and can be withdrawn on the spot. Industrial inspection methods built on a memory bank of features show that a model can adapt to new normal samples without training weights (<a href="https://arxiv.org/abs/2106.08265">Roth et al., CVPR 2022</a>).</p>
+<p><em>Architecture to build:</em> Rules, feature libraries and weights are all signed, versioned, reversible releases that share one channel and one evaluation gate.</p>
+<p><em>How we know it works:</em> The share of errors fixed by Type A alone, and the time from a tap to a fix taking effect.</p>
+</div>
+<div class="card">
+<p><span class="k">DIRECTION 2 · SPLIT THE TRAINING</span></p>
+<p><em>Inference:</em> Backpropagation is too heavy for the edge alone, so one training run is split between N1 and N2. N1 runs the forward pass, caches intermediates and updates only a few parameters; N2 carries the heavier backward work, scheduled per enterprise, using idle compute at night and between shifts. This follows the idea of split learning (<a href="https://arxiv.org/abs/1812.00564">Vepakomma et al., 2018</a>).</p>
+<p><em>Architecture to build:</em> Standard formats for training jobs, split points and intermediate caches; a training cadence configurable by day, week or month.</p>
+<p><em>How we know it works:</em> For the same fix, the gap between split and centralized training in accuracy, time and link traffic.</p>
+</div>
+<div class="card">
+<p><span class="k">DIRECTION 3 · FEATURES BECOME THE INTERFACE</span></p>
+<p><em>Inference:</em> Once raw images stay on the device, features are the only thing that moves. As scenes multiply, features and their field definitions shift from a privacy boundary to an integration interface.</p>
+<p><em>Architecture to build:</em> A data schema versioned per scene (observation layer and metric layer), an in-plant vector store, and authorization per field. Run reconstruction attacks on exported features: research shows intermediate representations can be inverted back to input images (<a href="https://doi.org/10.1145/3359789.3359824">He et al., ACSAC 2019</a>).</p>
+<p><em>How we know it works:</em> Whether a third party can integrate using the schema alone, and how much of an image published attacks can recover from features.</p>
+</div>
+<div class="card">
+<p><span class="k">DIRECTION 4 · TRANSFER ONLY BETWEEN LIKE SITES, NEAR TO FAR</span></p>
+<p><em>Inference:</em> Patrol learns from patrol, inspection from inspection. The order is: two sites on one campus → different plants of one enterprise → with authorization, only methods and statistics across enterprises.</p>
+<p><em>Architecture to build:</em> A registry of scene families (which sites count as alike). The unit of transfer is “a rule, feature library or adapter, plus its evaluation record”. Each site keeps a separate delta so it can be withdrawn.</p>
+<p><em>How we know it works:</em> How much new adaptation the second like site needs, and whether earlier sites really lower the changeover cost.</p>
+</div>
+<div class="card">
+<p><span class="k">DIRECTION 5 · SAME FRAME, SWAPPABLE MODELS AND CHIPS</span></p>
+<p><em>Inference:</em> N0 stays a low-power vision encoder. N1 grows from about 20 TOPS to 50–100 TOPS and models from 4B to 8B and 16B, while node roles, the data boundary and the release channel stay the same. As partner devices multiply, coordination and update logic are fully reused and the runtime and data pipeline are ported board by board.</p>
+<p><em>Architecture to build:</em> A porting kit and a board-adaptation checklist; treat “person-days to port a new board” as a product metric.</p>
+<p><em>How we know it works:</em> The effort to onboard a new chip vendor or partner board against one spec.</p>
+</div>
+<div class="card">
+<p><span class="k">DIRECTION 6 · FEWER HUMANS IN THE LOOP, NEVER NONE</span></p>
+<p><em>Inference:</em> Background review will be done first by a larger model, with people handling only what it is unsure about. But the reviewer makes mistakes too, with known systematic biases (<a href="https://arxiv.org/abs/2306.05685">Zheng et al., NeurIPS 2023</a>).</p>
+<p><em>Architecture to build:</em> Keep the reviewer’s and the humans’ judgments in separate books; calibrate the reviewer regularly against human spot checks; never let the reviewer grade a version it helped train (rule 4 in section 3).</p>
+<p><em>How we know it works:</em> The auto-confirmation rate, and the error rate human spot checks find among auto-confirmed samples.</p>
+</div>
+</div>
+<h3 id="directions-we-are-not-entering-now">Directions we are not entering now</h3>
+<p>Cloud large models, MES / ERP agents, humanoid robots in factories, world models, passenger-car autonomous driving. They either sit away from where on-site feedback is produced, or they weaken one of the three fixed constraints. Cloud large models remain an option, used only where the site cannot fix a problem and networking is allowed. We track these directions, but we do not enter through them.</p>
+<p>We once described site learning in levels, L0–L4 (Appendix D). They are useful language for explaining the idea, but they are not the roadmap; the roadmap follows the four stages in section 14.</p>
+<header class="sec" id="s10"><p class="tag">10 · PROOF</p><h2>Proof Plan: One Paying Anchor per Product</h2><p class="take">No curve is shown before it is measured. Prove it at one site first, then prove it can be copied.</p></header>
+<div class="grid g2">
+<div class="card">
+<p><span class="k">ANCHOR · PCB INSPECTION CHANGEOVER</span></p>
+<p><strong>Same line, faster changeovers, fewer false calls</strong></p>
+<ul>
+<li><em>Measure:</em> time and samples needed to reach target accuracy after a changeover; false-call rate (share overturned at re-judgment) and escape rate; the negative flip rate of each update.</li>
+<li><em>Compare:</em> Type A fixes and Type B training against the frozen day-1 model, and against a foundation model fine-tuned with 100 demonstrations.</li>
+<li><em>Guardrail:</em> raw-image egress = 0, logged throughout.</li>
+<li><em>Next:</em> how much new adaptation the second line on the same campus or in the same enterprise needs.</li>
+<li><em>Status:</em> early field observations exist; no publishable measured curve yet.</li>
+</ul>
+</div>
+<div class="card">
+<p><span class="k">WHAT ACCUMULATES WHEN IMAGES CANNOT LEAVE</span></p>
+<div class="tw"><table>
+<colgroup>
+<col style="width: 33%" />
+<col style="width: 33%" />
+<col style="width: 33%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>Capability</th>
+<th>How it is measured</th>
+<th>Status</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Site posterior</td>
+<td>This line’s success rate today</td>
+<td><span class="chip ok">DEFINED</span></td>
+</tr>
+<tr class="even">
+<td>Data capability</td>
+<td>Time from a tap on a mistake to the fix taking effect</td>
+<td><span class="chip wip">EARLY</span></td>
+</tr>
+<tr class="odd">
+<td>Prior completability</td>
+<td>New adaptation and time to competence at the next like site</td>
+<td><span class="chip plan">NO NUMBER YET</span></td>
+</tr>
+<tr class="even">
+<td>Improver</td>
+<td>Fixes reused across like sites</td>
+<td><span class="chip plan">NOT STARTED</span></td>
+</tr>
+</tbody>
+</table></div>
+</div>
+</div>
+<p>Each other product finds its own paying anchor with the same method:</p>
+<div class="tw"><table>
+<colgroup>
+<col style="width: 33%" />
+<col style="width: 33%" />
+<col style="width: 33%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>Product</th>
+<th>Where outcome labels come from</th>
+<th>What we measure</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Security (direct)</td>
+<td>The guard on duty confirms or dismisses an alarm</td>
+<td>Each camera’s false-alarm rate over days of operation</td>
+</tr>
+<tr class="even">
+<td>Industrial glasses (partner device)</td>
+<td>Workers point out recognition errors by voice</td>
+<td>Recurrence of the same kind of error; effort to adapt one partner board</td>
+</tr>
+<tr class="odd">
+<td>Mobile patrol (robot dogs, wheeled vehicles)</td>
+<td>Segments judged wrongly while moving, confirmed at review</td>
+<td>Share of segments queued for review; effect of mutual learning between two sites on one campus</td>
+</tr>
+</tbody>
+</table></div>
+<p>The comparison with “a foundation model plus 100 demonstrations” is the honest test of the bet in section 2. Its design — sites, evaluation sets, metrics (new adaptation, time to competence, negative flip rate, long-tail recall) — is fixed and registered before the first run, and published whichever way the result falls.</p>
+<header class="sec" id="s11"><p class="tag">11 · LANDSCAPE</p><h2>Platforms or an Independent Layer?</h2><p class="take">Runtimes are already being absorbed by chip vendors. Whether site learning goes the same way depends on one test.</p></header>
+<p>When a buyer does not choose a site learning layer, the budget goes one of four ways. All four stop short in the same place.</p>
+<div class="grid g4">
+<div class="card">
+<p><span class="k">ALTERNATIVE 1</span></p>
+<p><strong>Fully managed cloud VLA</strong></p>
+<p><em>Offers:</em> hosted fine-tuning and inference.</p>
+<p><em>Stops at:</em> images have to reach the cloud; latency and data rules keep it out of closed sites.</p>
+</div>
+<div class="card">
+<p><span class="k">ALTERNATIVE 2</span></p>
+<p><strong>Chip-vendor full stacks</strong></p>
+<p><em>Offers:</em> chip, runtime, small models and OTA for one silicon family.</p>
+<p><em>Stops at:</em> one vendor’s silicon; the learning loop is centralized.</p>
+</div>
+<div class="card">
+<p><span class="k">ALTERNATIVE 3</span></p>
+<p><strong>Traditional vision and industrial agents</strong></p>
+<p><em>Offers:</em> smart cameras set up from a handful of sample images.</p>
+<p><em>Stops at:</em> learns from samples people supply, not from its own misjudgments.</p>
+</div>
+<div class="card">
+<p><span class="k">ALTERNATIVE 4</span></p>
+<p><strong>Closed-brain machines</strong></p>
+<p><em>Offers:</em> robot and model sold as one sealed product.</p>
+<p><em>Stops at:</em> no slot for a third-party learning layer; improves only its own devices.</p>
+</div>
+</div>
+<div class="callout">
+<p><strong>The open slot.</strong> Every platform now pitches a continuous-improvement loop, and all of them centralize the data. Still open: updates on any silicon, with raw images kept on the device, released through a certifiable channel.</p>
+</div>
+<div class="grid g2">
+<div class="card">
+<p><span class="k">ABSORBED BY PLATFORMS IF</span></p>
+<ul>
+<li>A foundation model reaches competence at a new site with 100 demonstrations or fewer.</li>
+<li>The main chip vendor ships a train-and-infer NPU with on-device training and signed OTA.</li>
+<li>Platforms bundle federated learning and signed release for production lines.</li>
+</ul>
+</div>
+<div class="card">
+<p><span class="k">AN INDEPENDENT LAYER IF</span></p>
+<ul>
+<li>Sites keep needing correction from their own errors.</li>
+<li>Each change needs certification evidence (EU Machinery Regulation, January 2027).</li>
+<li>Buyers require chip and model neutrality and own their site data.</li>
+</ul>
+</div>
+</div>
+<p>Who absorbs what: chip vendors give away runtimes and small models, then buy the toolchain; model and cloud providers generalize until site learning is not needed; industrial incumbents bundle into hardware already on site; general robot-brain companies sell through equipment makers. Device-operations and federated-learning tools sit closest to this layer, and none has scaled yet. Most independent edge-AI middleware companies of the past two years have been acquired by chip or platform vendors. The number that decides this is the one in section 10: the new adaptation and time to competence needed at the next site of the same kind.</p>
+<header class="sec" id="s12"><p class="tag">12 · RESEARCH</p><h2>Seven Open Problems</h2><p class="take">Two kinds of learning, same-family transfer and the data boundary each hinge on research problems. The first three decide whether Type A fixes can ship with confidence; the last four decide whether Type B training and same-family transfer will work.</p></header>
+<section id="problem-1-knowing-what-it-doesnt-know" class="problem" data-level="BLOCKS TYPE A">
+<h3 data-level="BLOCKS TYPE A">Problem 1 · Knowing what it doesn’t know</h3>
+<p><strong>Problem.</strong> Hard examples must be picked by the on-device model itself. Once a model is quantized to 4 bits and runs on an accelerator of a few tens of TOPS, does its confidence still mean anything? Can the flagging threshold carry a statistical guarantee?</p>
+<p><strong>State of research.</strong> Quantization affects the confidence and calibration of language models, by amounts that vary across models (<a href="https://aclanthology.org/2024.findings-naacl.124.pdf">Proskurina et al., 2024</a>; <a href="https://aclanthology.org/2025.acl-long.1473">Zhong et al., 2025</a>; <a href="https://arxiv.org/pdf/2508.16785">arXiv 2508.16785</a>). Conformal prediction gives distribution-free coverage guarantees for any pretrained model (<a href="https://arxiv.org/abs/2107.07511">Angelopoulos &amp; Bates</a>). Most results so far cover text-only models.</p>
+<p><strong>What we can contribute.</strong> Using operator corrections on site as ground truth, measure how quantization changes flag precision and recall; apply conformal risk control to thresholds such as “missed flags no more than x%”.</p>
+</section>
+<section id="problem-2-learning-new-without-forgetting-old" class="problem" data-level="BLOCKS TYPE A · B">
+<h3 data-level="BLOCKS TYPE A · B">Problem 2 · Learning new without forgetting old</h3>
+<p><strong>Problem.</strong> Each new long-tail class can degrade what is already learned — whether the change is to the feature library or to weights. Plants tolerate “not learned yet” far better than “worse after the update”.</p>
+<p><strong>State of research.</strong> Elastic weight consolidation eases forgetting by protecting weights important to old tasks (<a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC5380101">Kirkpatrick et al., 2017</a>); LoRA learns less than full fine-tuning and forgets less (<a href="https://arxiv.org/abs/2405.09673v2">Biderman et al., 2025</a>); Positive-Congruent Training uses weighted distillation to reduce negative flips (<a href="https://arxiv.org/abs/2011.09161">Yan et al., 2021</a>). Robotics evidence is split: one study finds pretrained VLAs resist forgetting with a very small replay buffer (<a href="https://arxiv.org/abs/2603.03818">Liu et al., 2026</a>), another finds significant forgetting on real heterogeneous data (<a href="https://arxiv.org/abs/2605.26820">arXiv 2605.26820</a>).</p>
+<p><strong>What we can contribute.</strong> Real release histories are a dataset in themselves: the same evaluation samples before and after each release give the negative flip rate directly, and allow comparing Type A fixes with different training methods under real conditions.</p>
+</section>
+<section id="problem-3-proving-improvement-with-few-samples" class="problem" data-level="BLOCKS TYPE A · B">
+<h3 data-level="BLOCKS TYPE A · B">Problem 3 · Proving improvement with few samples</h3>
+<p><strong>Problem.</strong> A customer’s evaluation set may hold only a few hundred samples. How do we say, at a given confidence, that “new capability meets the bar and the negative flip rate is under its limit”? When samples are too few, do we refuse the release or ask for more samples?</p>
+<p><strong>State of research.</strong> Conformal risk control bounds arbitrary risks, such as false-alarm or false-discovery rates, without distributional assumptions (<a href="https://arxiv.org/abs/2107.07511">Angelopoulos &amp; Bates</a>). For safety-relevant decisions, Simplex-style runtime assurance lets a verified simple controller back up a complex one (<a href="https://doi.org/10.1109/MS.2001.936213">Sha, 2001</a>); Black-Box Simplex shows that with sufficient runtime checks, the backup controller itself need not be statically verified (<a href="https://arxiv.org/abs/2102.12981">Mehmood et al., 2022</a>).</p>
+<p><strong>What we can contribute.</strong> An open acceptance protocol — minimum sample size, confidence, pass and refuse rules — and a certification argument in which “the model may change; the rule layer does not”.</p>
+</section>
+<section id="problem-4-transfer-without-moving-data" class="problem" data-level="BLOCKS TRANSFER">
+<h3 data-level="BLOCKS TRANSFER">Problem 4 · Transfer without moving data</h3>
+<p><strong>Problem.</strong> Sites exchange only rules, feature libraries and model deltas, and only between scenes of the same kind. Like sites are few (a handful to a few dozen) and still differ. How much can the second site learn from the first? Can we predict how much new adaptation a new site will need?</p>
+<p><strong>State of research.</strong> Federated learning aggregates only model updates, never centralizing data (<a href="https://arxiv.org/abs/1602.05629">McMahan et al., 2017</a>); the main difficulties of federated LoRA are distributed learning, heterogeneity and efficiency (<a href="https://www.ijcai.org/proceedings/2025/1196">Yang et al., 2025</a>); TIES-Merging handles redundant parameters and sign conflicts in model merging (<a href="https://arxiv.org/abs/2306.01708">Yadav et al., 2023</a>). We found no public work on how much adaptation an industrial site needs.</p>
+<p><strong>What we can contribute.</strong> Replace average accuracy with “starting from the merged result, how much new adaptation and how many days a new site needs to reach competence”, and publish that curve as a public benchmark as like sites accumulate.</p>
+</section>
+<section id="problem-5-a-boundary-others-can-verify" class="problem" data-level="BLOCKS DATA BOUNDARY">
+<h3 data-level="BLOCKS DATA BOUNDARY">Problem 5 · A boundary others can verify</h3>
+<p><strong>Problem.</strong> “Raw images never leave the device” is guaranteed today by architecture and contract. Can customers and auditors verify it without trusting us? Can exported features and shared deltas be inverted back to images? When a customer leaves, can its contribution be withdrawn?</p>
+<p><strong>State of research.</strong> Training data can be recovered from shared gradients (<a href="https://arxiv.org/abs/1906.08935">Zhu et al., 2019</a>), though reviewers noted the attack may fail when gradients are aggregated over batches (<a href="https://papers.nips.cc/paper/2019/file/60a6c4002cc7b29142def8871531281a-MetaReview.html">meta-review</a>); intermediate representations in edge-cloud collaborative inference can also be inverted to inputs (<a href="https://doi.org/10.1145/3359789.3359824">He et al., ACSAC 2019</a>); Certificate Transparency uses Merkle trees so anyone can check a log has not been tampered with (<a href="https://datatracker.ietf.org/doc/html/rfc6962">RFC 6962</a>); SISA training lowers the cost of deleting data through sharding (<a href="https://arxiv.org/abs/1912.03817">Bourtoule et al., 2021</a>).</p>
+<p><strong>What we can contribute.</strong> Separate keys for release signing and evidence signing; an append-only evidence log third parties can verify; one delta per site, so withdrawal means removing one delta and merging again; inversion tests on exported features and deltas, with the method published.</p>
+</section>
+<section id="problem-6-the-edge-taking-part-in-training" class="problem" data-level="BLOCKS TYPE B">
+<h3 data-level="BLOCKS TYPE B">Problem 6 · The edge taking part in training</h3>
+<p><strong>Problem.</strong> Edge NPUs are built for inference and cannot hold the intermediates of backpropagation on their own. How should one training run be split between N1 and N2 so that N1’s memory is enough, while the intermediates crossing the split point do not leak images?</p>
+<p><strong>State of research.</strong> Split learning lets parties train together without sharing raw data (<a href="https://arxiv.org/abs/1812.00564">Vepakomma et al., 2018</a>), but intermediate representations at the split point can be inverted back to inputs (<a href="https://doi.org/10.1145/3359789.3359824">He et al., ACSAC 2019</a>). Memory is the first bottleneck of on-device training, and methods such as sparse updates fit training into very small memory (<a href="https://arxiv.org/abs/2206.15472">Lin et al., NeurIPS 2022</a>). Most of this work targets small convolutional networks, not vision-language models with billions of parameters.</p>
+<p><strong>What we can contribute.</strong> Under real site conditions — idle compute at night, constrained links, enterprise isolation — compare split points on accuracy, time, traffic and invertibility, and write the results into the train-and-infer spec drafted with chip partners.</p>
+</section>
+<section id="problem-7-when-the-reviewer-is-wrong" class="problem" data-level="BLOCKS REVIEW">
+<h3 data-level="BLOCKS REVIEW">Problem 7 · When the reviewer is wrong</h3>
+<p><strong>Problem.</strong> Background review is done first by a larger model, and people see only what is left. Samples the reviewer confirms go straight into training, so its mistakes get learned into the next model version.</p>
+<p><strong>State of research.</strong> Strong models used as judges can agree with humans at high rates, but show position, verbosity and self-enhancement biases (<a href="https://arxiv.org/abs/2306.05685">Zheng et al., NeurIPS 2023</a>). Conformal risk control can bound “the error rate among auto-confirmed samples” below a set limit (<a href="https://arxiv.org/abs/2107.07511">Angelopoulos &amp; Bates</a>).</p>
+<p><strong>What we can contribute.</strong> An open protocol that keeps the reviewer’s and the humans’ judgments in separate books, and auto-confirmation thresholds with statistical guarantees, using human spot checks as ground truth.</p>
+</section>
+<header class="sec" id="s13"><p class="tag">13 · SCENARIO</p><h2>One PCB Line, One Changeover</h2><p class="take">A fictional example to illustrate the flow. It does not describe any specific customer and contains no measured numbers.</p></header>
+<div class="story">
+<ol type="1">
+<li><strong>Changeover.</strong> The line switches to a new board whose solder mask is a different colour, so the pads reflect light differently. The node flags a batch of good joints as cold solder. A worker places a sample board and taps “this one is wrong” a few times in the interface. The raw images stay on the device; features and the marks go into the dataset. <span class="ref">Problem 1</span></li>
+<li><strong>Type A fix.</strong> The node updates its local feature library and produces a new version. Before release it must pass on the customer’s evaluation set: no more false calls on the new solder mask, and the negative flip rate on known defects — bridges, insufficient solder, offsets — within its limit. Once signed, it goes to one inspection machine first. <span class="ref">Problems 2, 3</span></li>
+<li><strong>Type B training.</strong> Weeks later, one subtle defect still escapes now and then, and the feature library cannot fix it. N2 schedules a training run in this enterprise’s isolated environment, and the N1 at the inspection machine joins the computation at night; N2 never sees a raw image. Background review screens out most candidates, and the re-judger confirms the rest. <span class="ref">Problems 6, 7</span></li>
+<li><strong>Release and rollback.</strong> The new weights pass the same evaluation gate and return to the nodes by OTA. When one node misbehaves, it returns to the last signed version in one step; the evidence log records everything for third-party review.</li>
+<li><strong>Same-family transfer.</strong> Another line on the same campus adopts the same solder mask. It starts from the feature library and adapter proven on the first line and needs only a little new adaptation; raw images never left either line. <span class="ref">Problems 4, 5</span></li>
+</ol>
+</div>
+<p>In these five steps, the model can come from any vendor. What does not change is evaluation, signing, rollback and evidence.</p>
+<header class="sec" id="s14"><p class="tag">14 · ROADMAP</p><h2>Roadmap: One Site, Then Copies, Then a Standard</h2><p class="take">Stages follow dependencies, not dates. Only the first stage has a date: December 2026, delivering now.</p></header>
+<div class="grid g4">
+<div class="card on">
+<p><span class="k">1 · DELIVERING</span> <span class="chip ok">2026.12</span></p>
+<p>Out-of-box nodes; PCB changeovers, security, industrial glasses and mobile patrol running at customer sites; one tap on a mistake puts it in the dataset; Type A fixes.</p>
+<p><em>Test:</em> can we reproduce an error at the customer site, record the feedback, and then see the fix?</p>
+</div>
+<div class="card">
+<p><span class="k">2 · DRAW THE BASE</span> <span class="chip wip">NEXT ROUND</span></p>
+<p>Write fixed constraints and variable configuration into a spec; map N0–N2 to every scene; separate own and partner templates; for each scene, define data dimensions first, then trajectories and failure samples.</p>
+<p><em>Test:</em> what data each layer handles, what can leave the device and what stays in the plant; walk one plant example from a failed sample to a returned version.</p>
+</div>
+<div class="card">
+<p><span class="k">3 · AFTER ANCHORS</span> <span class="chip plan">NO DATE</span></p>
+<p>Each product first gets one paying anchor. Then: Type B training scheduled by N2 with the edge taking part; training daily, weekly or monthly; same-family transfer; features become the interface.</p>
+<p><em>Test:</em> how much new adaptation the second like site needs, and whether earlier sites lower the changeover cost.</p>
+</div>
+<div class="card">
+<p><span class="k">4 · WRITE THE STANDARD</span> <span class="chip plan">AFTER PROOF</span></p>
+<p>Many plants running the same mechanism make it a de facto standard; write a train-and-infer spec with chip partners; define third-party interfaces with integrators.</p>
+<p><em>Test:</em> can another chip vendor or integrator still onboard against the same spec?</p>
+</div>
+</div>
+<h3 id="architecture-deliverables-per-stage">Architecture deliverables per stage</h3>
+<p>This table maps the six directions of section 9 onto the four stages. It is an inference for the next round of discussion, not a delivery commitment.</p>
+<div class="tw"><table>
+<colgroup>
+<col style="width: 20%" />
+<col style="width: 20%" />
+<col style="width: 20%" />
+<col style="width: 20%" />
+<col style="width: 20%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th></th>
+<th>1 · Delivering</th>
+<th>2 · Draw the base</th>
+<th>3 · After anchors</th>
+<th>4 · Write the standard</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Learning</td>
+<td>Type A fixes live</td>
+<td>Types A and B share one gate; reviewer and human judgments in separate books</td>
+<td>Type B coordinated training; configurable split points and cadence</td>
+<td>Training becomes routine</td>
+</tr>
+<tr class="even">
+<td>Data</td>
+<td>Raw images stay on the device</td>
+<td>Schema v1: observation and metric layers; list of exported fields; egress counting</td>
+<td>Feature interface with per-field authorization; inversion tests published</td>
+<td>Third parties connect through the schema</td>
+</tr>
+<tr class="odd">
+<td>Release</td>
+<td>A/B slots, one-step rollback</td>
+<td>Rules, feature libraries and weights share one signed channel</td>
+<td>OTA and offline update methods</td>
+<td>Evidence format co-written with certification bodies</td>
+</tr>
+<tr class="even">
+<td>Devices</td>
+<td>Own nodes; partner boards adapted one by one</td>
+<td>Porting kit; porting effort measured</td>
+<td>Coordination and update logic fully reused</td>
+<td>Train-and-infer chip spec</td>
+</tr>
+<tr class="odd">
+<td>Transfer</td>
+<td>One site</td>
+<td>Scene-family registry</td>
+<td>Same campus → same enterprise</td>
+<td>Across enterprises with authorization, methods and statistics only</td>
+</tr>
+</tbody>
+</table></div>
+<div class="tw"><table>
+<colgroup>
+<col style="width: 33%" />
+<col style="width: 33%" />
+<col style="width: 33%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>Research problem</th>
+<th>Stage</th>
+<th>Done when</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Knowing what it doesn’t know</td>
+<td>1–2</td>
+<td>The missed-flag ceiling is configurable and met in measurement</td>
+</tr>
+<tr class="even">
+<td>Proving improvement with few samples</td>
+<td>2</td>
+<td>An open acceptance protocol is published and third parties can cite it directly</td>
+</tr>
+<tr class="odd">
+<td>When the reviewer is wrong</td>
+<td>2</td>
+<td>The error rate among auto-confirmations has a statistical bound, verified by human spot checks</td>
+</tr>
+<tr class="even">
+<td>Learning new without forgetting old</td>
+<td>2–3</td>
+<td>Every release reports its negative flip rate, and one method reliably lowers it</td>
+</tr>
+<tr class="odd">
+<td>The edge taking part in training</td>
+<td>3</td>
+<td>One split approach comes close to centralized accuracy at a real site, within memory and traffic budgets</td>
+</tr>
+<tr class="even">
+<td>A boundary others can verify</td>
+<td>3</td>
+<td>The inversion test method for exported features is published and reproducible</td>
+</tr>
+<tr class="odd">
+<td>Transfer without moving data</td>
+<td>3</td>
+<td>New adaptation at the second like site falls as the number of sites grows</td>
+</tr>
+<tr class="even">
+<td>Is the prior enough (our bet)</td>
+<td>2–3</td>
+<td>PCB head-to-head: foundation model + 100 demonstrations vs. site learning; design registered before the first run, published whatever the result</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>How partners come on board.</strong> A new partner usually comes on board in five steps. Each step is decided by the measurements of the step before, and each can stop on its own.</p>
+<div class="grid g5">
+<div class="card">
+<p><span class="k">1 · DEMO</span></p>
+<p>An out-of-box node takes live video alongside existing systems and runs in parallel; no on-device development.</p>
+</div>
+<div class="card">
+<p><span class="k">2 · VALIDATE</span></p>
+<p>Dev board plus capability base: measure accuracy, tunability and generalization on the partner’s own data.</p>
+<p><em>Gate:</em> contract metrics met.</p>
+</div>
+<div class="card">
+<p><span class="k">3 · SELF-TRAIN</span></p>
+<p>The partner runs label → train → evaluate → replace on its own co-node.</p>
+<p><em>Gate:</em> new capability meets the bar; nothing old regresses.</p>
+</div>
+<div class="card">
+<p><span class="k">4 · CHIP-MODEL MODULE</span></p>
+<p>The module is evaluated on the partner’s own board; license and learning results migrate with it.</p>
+<p><em>Gate:</em> power, thermals, temperature.</p>
+</div>
+<div class="card">
+<p><span class="k">5 · VOLUME</span></p>
+<p>Per-unit modules plus the coordination and control plane; signed release enters the production process.</p>
+</div>
+</div>
+<div class="partners">
+<ul>
+<li><strong>Research institutions.</strong> We provide evaluation protocols and de-identified statistics from real sites, never raw data. Good fits: continual learning, calibration and conformal methods, split training, model merging, privacy and security.</li>
+<li><strong>Certification bodies, test labs and insurers.</strong> Join us in drafting the format of change evidence and the acceptance protocol.</li>
+<li><strong>Chip vendors.</strong> Join us in defining a train-and-infer spec: inference on chip, and where training intermediates live.</li>
+<li><strong>Model vendors and integrators.</strong> Evaluation, signing and rollback do not depend on where a model comes from; once field definitions are public, connect through the same schema.</li>
+</ul>
+</div>
+<header class="sec app" id="sa"><p class="tag">APPENDIX A</p><h2>Full Problem List</h2></header>
+<p>The seven problems in section 12 break down into these sub-problems.</p>
+<div class="tw"><table>
+<colgroup>
+<col style="width: 33%" />
+<col style="width: 33%" />
+<col style="width: 33%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>Problem</th>
+<th>Sub-problem</th>
+<th>Stage</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Knowing what it doesn’t know</td>
+<td>Confidence calibration after quantization, and flagging thresholds</td>
+<td>1–2</td>
+</tr>
+<tr class="even">
+<td></td>
+<td>Cascades from small detectors to vision-language models: latency vs. misses</td>
+<td>1–2</td>
+</tr>
+<tr class="odd">
+<td></td>
+<td>Switching, merging and memory for multiple feature libraries and adapters on constrained hardware</td>
+<td>2–3</td>
+</tr>
+<tr class="even">
+<td>Learning new without forgetting old</td>
+<td>Few-shot continual learning without forgetting</td>
+<td>2–3</td>
+</tr>
+<tr class="odd">
+<td></td>
+<td>Regression-free updates: lowering the negative flip rate</td>
+<td>2</td>
+</tr>
+<tr class="even">
+<td></td>
+<td>Learning from delayed, noisy outcomes and human corrections</td>
+<td>2–3</td>
+</tr>
+<tr class="odd">
+<td>Proving improvement with few samples</td>
+<td>Statistically valid acceptance on small private evaluation sets</td>
+<td>2</td>
+</tr>
+<tr class="even">
+<td></td>
+<td>Runtime assurance and certification for learnable components</td>
+<td>2–4</td>
+</tr>
+<tr class="odd">
+<td>When the reviewer is wrong</td>
+<td>Statistical guarantees for auto-confirmation thresholds</td>
+<td>2</td>
+</tr>
+<tr class="even">
+<td></td>
+<td>Reviewer bias and the share of human spot checks</td>
+<td>2</td>
+</tr>
+<tr class="odd">
+<td>The edge taking part in training</td>
+<td>Choosing split points: accuracy, memory, traffic and invertibility</td>
+<td>3</td>
+</tr>
+<tr class="even">
+<td></td>
+<td>Memory for on-device training (tied to the train-and-infer spec)</td>
+<td>3–4</td>
+</tr>
+<tr class="odd">
+<td></td>
+<td>Update methods for offline projects</td>
+<td>2–3</td>
+</tr>
+<tr class="even">
+<td>Transfer without moving data</td>
+<td>Scene families: which sites count as alike</td>
+<td>2–3</td>
+</tr>
+<tr class="odd">
+<td></td>
+<td>Merging adapters across like sites, and interference between them</td>
+<td>3</td>
+</tr>
+<tr class="even">
+<td></td>
+<td>Predicting new adaptation and time to competence at a new site</td>
+<td>3</td>
+</tr>
+<tr class="odd">
+<td></td>
+<td>Porting effort for partner boards</td>
+<td>2–3</td>
+</tr>
+<tr class="even">
+<td>A boundary others can verify</td>
+<td>Inversion risk and defenses for exported features and shared deltas</td>
+<td>3</td>
+</tr>
+<tr class="odd">
+<td></td>
+<td>Third-party verifiability of zero raw-image egress</td>
+<td>1–2</td>
+</tr>
+<tr class="even">
+<td></td>
+<td>Withdrawing a customer’s contribution after it leaves</td>
+<td>3</td>
+</tr>
+<tr class="odd">
+<td></td>
+<td>Authorization of feature fields and third-party access</td>
+<td>3–4</td>
+</tr>
+<tr class="even">
+<td>Other</td>
+<td>Is the prior enough: when site learning is no longer needed (sections 2, 10)</td>
+<td>2–3</td>
+</tr>
+</tbody>
+</table></div>
+<header class="sec app" id="sb"><p class="tag">APPENDIX B</p><h2>Glossary</h2></header>
+<div class="tw"><table>
+<colgroup>
+<col style="width: 33%" />
+<col style="width: 33%" />
+<col style="width: 33%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>Term</th>
+<th>Chinese</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Site Learning Layer</td>
+<td>现场学习层</td>
+<td>The layer that turns mistakes on site into the next version of a rule or model</td>
+</tr>
+<tr class="even">
+<td>Runtime</td>
+<td>运行时</td>
+<td>On-device sVL / sVLA inference; the product name in contracts</td>
+</tr>
+<tr class="odd">
+<td>Sense node (N0)</td>
+<td>感知节点</td>
+<td>Runs only a vision encoder and turns images into features; raw images never leave the device</td>
+</tr>
+<tr class="even">
+<td>Learn node (N1)</td>
+<td>训推节点</td>
+<td>Local inference, feature cache, Type A fixes; takes part in training, does not train alone</td>
+</tr>
+<tr class="odd">
+<td>Co-node (N2)</td>
+<td>协调节点</td>
+<td>Enterprise-isolated training environment; schedules training and manages versions; never sees raw images</td>
+</tr>
+<tr class="even">
+<td>Type A learning</td>
+<td>A 类学习</td>
+<td>Changing rules, site code or the feature library, without changing model weights</td>
+</tr>
+<tr class="odd">
+<td>Type B learning</td>
+<td>B 类学习</td>
+<td>Weight updates scheduled by the co-node with the edge taking part</td>
+</tr>
+<tr class="even">
+<td>Same-family transfer</td>
+<td>同类互学</td>
+<td>Moving rules, feature libraries or adapters only between scenes of the same kind</td>
+</tr>
+<tr class="odd">
+<td>Latent token</td>
+<td>特征（Latent Token）</td>
+<td>Filtered visual features; leave the site only with authorization, not treated as anonymous</td>
+</tr>
+<tr class="even">
+<td>Fixed constraints · variable configuration</td>
+<td>固定约束 · 可变配置</td>
+<td>Cost, data boundary and latency are fixed; scene, chip and model size can change</td>
+</tr>
+<tr class="odd">
+<td>Node · Site · Fleet</td>
+<td>节点 · 现场 · 同类互学</td>
+<td>The three loops: a device, one plant, and like sites (nothing pooled)</td>
+</tr>
+<tr class="even">
+<td>Site posterior</td>
+<td>现场后验</td>
+<td>On-site outcome data, owned by the customer</td>
+</tr>
+<tr class="odd">
+<td>Improver</td>
+<td>改进器</td>
+<td>A fix proven at one site that can be reused at like sites</td>
+</tr>
+<tr class="even">
+<td>Evaluation gate</td>
+<td>评测门</td>
+<td>The “meets the bar / nothing regresses” check every change must pass</td>
+</tr>
+<tr class="odd">
+<td>Negative flip rate</td>
+<td>负翻转率</td>
+<td>Share of samples that were right before an update and wrong after it</td>
+</tr>
+<tr class="even">
+<td>Trusted update channel</td>
+<td>可信更新通道</td>
+<td>A signed, versioned release channel with one-step rollback</td>
+</tr>
+<tr class="odd">
+<td>Evidence ledger</td>
+<td>证据台账</td>
+<td>An append-only log of versions, evaluations and rollbacks</td>
+</tr>
+<tr class="even">
+<td>Levels of Site Learning (L0–L4)</td>
+<td>现场学习分级</td>
+<td>A discussion proposal, not part of the roadmap (Appendix D)</td>
+</tr>
+</tbody>
+</table></div>
+<header class="sec app" id="sc"><p class="tag">APPENDIX C</p><h2>References</h2></header>
+<p>Links checked November–December 2026.</p>
+<p><strong>Trends, platforms and regulation</strong></p>
+<ul>
+<li><a href="https://deepmind.google/discover/blog/gemini-robotics-on-device-brings-ai-to-local-robotic-devices/">Google DeepMind: Gemini Robotics On-Device (2025)</a></li>
+<li><a href="https://www.pi.website/blog/api-beta">Physical Intelligence: Pi API beta (October 2026)</a></li>
+<li><a href="https://particula.tech/blog/machinery-regulation-ml-safety-component-notified-body">ML safety components under EU Machinery Regulation 2023/1230 (summary)</a></li>
+<li><a href="https://www.sae.org/news/2019/01/sae-updates-j3016-automated-driving-graphic">SAE J3016 levels of driving automation</a></li>
+<li><a href="https://github.com/airockchip/rknn-llm">Rockchip RKLLM runtime</a></li>
+<li><a href="https://nvidia.github.io/TensorRT-Edge-LLM/0.10.0/user_guide/features/lora.html">NVIDIA TensorRT Edge-LLM: LoRA</a></li>
+</ul>
+<p><strong>Research</strong></p>
+<ul>
+<li><a href="https://arxiv.org/abs/2107.07511">Angelopoulos &amp; Bates: A Gentle Introduction to Conformal Prediction and Distribution-Free Uncertainty Quantification</a></li>
+<li><a href="https://aclanthology.org/2024.findings-naacl.124.pdf">Proskurina et al.: quantization and LLM confidence, NAACL 2024 Findings</a></li>
+<li><a href="https://aclanthology.org/2025.acl-long.1473">Zhong et al., ACL 2025</a></li>
+<li><a href="https://arxiv.org/pdf/2508.16785">arXiv 2508.16785: quantization and calibration</a></li>
+<li><a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC5380101">Kirkpatrick et al.: Overcoming Catastrophic Forgetting in Neural Networks, PNAS 2017</a></li>
+<li><a href="https://arxiv.org/abs/2405.09673v2">Biderman et al.: LoRA Learns Less and Forgets Less, 2025</a></li>
+<li><a href="https://arxiv.org/abs/2011.09161">Yan et al.: Positive-Congruent Training, CVPR 2021</a></li>
+<li><a href="https://arxiv.org/abs/2603.03818">Liu et al.: continual learning in pretrained VLAs, ICML 2026</a></li>
+<li><a href="https://arxiv.org/abs/2605.26820">arXiv 2605.26820: VLA forgetting on real heterogeneous data</a></li>
+<li><a href="https://arxiv.org/abs/2106.08265">Roth et al.: Towards Total Recall in Industrial Anomaly Detection (PatchCore), CVPR 2022</a></li>
+<li><a href="https://doi.org/10.1109/MS.2001.936213">Sha: Using Simplicity to Control Complexity, IEEE Software 2001</a></li>
+<li><a href="https://arxiv.org/abs/2102.12981">Mehmood et al.: The Black-Box Simplex Architecture, NFM 2022</a></li>
+<li><a href="https://arxiv.org/abs/1602.05629">McMahan et al.: Communication-Efficient Learning of Deep Networks from Decentralized Data, AISTATS 2017</a></li>
+<li><a href="https://www.ijcai.org/proceedings/2025/1196">Yang et al.: survey of federated LoRA, IJCAI 2025</a></li>
+<li><a href="https://arxiv.org/abs/2306.01708">Yadav et al.: TIES-Merging, NeurIPS 2023</a></li>
+<li><a href="https://arxiv.org/abs/1812.00564">Vepakomma et al.: Split Learning for Health, 2018</a></li>
+<li><a href="https://arxiv.org/abs/2206.15472">Lin et al.: On-Device Training Under 256KB Memory, NeurIPS 2022</a></li>
+<li><a href="https://arxiv.org/abs/2306.05685">Zheng et al.: Judging LLM-as-a-Judge with MT-Bench and Chatbot Arena, NeurIPS 2023</a></li>
+<li><a href="https://arxiv.org/abs/1906.08935">Zhu et al.: Deep Leakage from Gradients, NeurIPS 2019</a></li>
+<li><a href="https://papers.nips.cc/paper/2019/file/60a6c4002cc7b29142def8871531281a-MetaReview.html">NeurIPS 2019 meta-review</a></li>
+<li><a href="https://doi.org/10.1145/3359789.3359824">He et al.: Model Inversion Attacks Against Collaborative Inference, ACSAC 2019</a></li>
+<li><a href="https://datatracker.ietf.org/doc/html/rfc6962">RFC 6962: Certificate Transparency</a></li>
+<li><a href="https://arxiv.org/abs/1912.03817">Bourtoule et al.: Machine Unlearning, IEEE S&amp;P 2021</a></li>
+</ul>
+<header class="sec app" id="sd"><p class="tag">APPENDIX D</p><h2>Discussion Proposal: Levels of Site Learning, L0–L4</h2></header>
+<p>These levels borrow from SAE J3016 for driving automation and define each level by one question: on what evidence is a model change approved? It is a discussion proposal, useful for explaining the idea, and <strong>not the roadmap</strong>; it does not map to the four stages in section 14.</p>
+<div class="tw"><table>
+<colgroup>
+<col style="width: 33%" />
+<col style="width: 33%" />
+<col style="width: 33%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>Level</th>
+<th>What the site learns</th>
+<th>What approves a change</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>L0 · Frozen runtime</td>
+<td>Nothing; the model is fixed at release</td>
+<td>Supplier-signed release, customer sign-off, one-step rollback</td>
+</tr>
+<tr class="even">
+<td>L1 · Site correction</td>
+<td>This site’s long-tail classes and judgment standards</td>
+<td>On the customer’s evaluation set: new capability meets the bar; negative flip rate on old capability within limit</td>
+</tr>
+<tr class="odd">
+<td>L2 · Same-family transfer</td>
+<td>Fixes reusable across scenes of the same kind</td>
+<td>New adaptation at the second like site is less than for a foundation model fine-tuned with 100 demonstrations</td>
+</tr>
+<tr class="even">
+<td>L3 · Safe experimentation</td>
+<td>Controlled variation inside an agreed safety envelope</td>
+<td>Certification records, a written safety envelope and an independent third party</td>
+</tr>
+<tr class="odd">
+<td>L4 · Knowledge return</td>
+<td>Causal knowledge across sites</td>
+<td>Written consent from all parties; outputs contain only methods and statistics</td>
+</tr>
+</tbody>
+</table></div>
+
+</div></main>
+<footer><div class="wrap">State Labs · The Site Learning Layer · Technical White Paper v0.4 · December 2026. This paper states our technical position and research agenda; it is not a product or delivery commitment. Status labels are the company's own assessment at the time of writing.</div></footer>
+</body>
+</html>
